@@ -8,7 +8,7 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "calibration-gas"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "392aedb3-eca8-486a-b8b8-a574b84d0ed9"
 
 [vars]
 # TODO: the site's public address (used for gateway return/callback URLs). Empty = the request's own origin.
