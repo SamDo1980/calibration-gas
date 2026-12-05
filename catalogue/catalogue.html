@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <!-- One-page A4 specs catalogue (template §12.4), in the landing page's theme. Every price, gas and contact
+       comes from the site's own data, so the PDF never drifts from the site. Build: node scripts/build-catalogue.mjs -->
+  <base href="../" />
+  <title>Handyman Calibration Gas — Catalogue</title>
+  <link rel="stylesheet" href="./src/styles/fonts.css" />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/footer.css" />
+  <!-- Brand guideline v1.1 fonts: Oswald (headlines) + Inter (body). -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="./catalogue/catalogue.css" />
+</head>
+<body>
+  <main class="sheet" id="sheet"></main>
+  <script type="module" src="./catalogue/catalogue.js"></script>
+</body>
+</html>

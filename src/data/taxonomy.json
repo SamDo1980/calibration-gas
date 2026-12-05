@@ -1,0 +1,13 @@
+{
+  "source": "data-source/calibration-gas.json",
+  "groups": [
+    {
+      "id": "calibration-gas",
+      "label_en": "Calibration gas",
+      "label_vi": "Khí chuẩn",
+      "order": 1,
+      "family_count": 0,
+      "sku_count": 0
+    }
+  ]
+}

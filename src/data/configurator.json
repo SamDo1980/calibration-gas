@@ -1,0 +1,20 @@
+{
+  "source": "data-source/calibration-gas.json",
+  "branches": {
+    "calibration-gas": [
+      "customer_category_id",
+      "config_concept",
+      "dimensions_display",
+      "edition"
+    ]
+  },
+  "concepts": [],
+  "directions": [
+    {
+      "id": "unspecified",
+      "label_en": "Not applicable",
+      "label_vi": "Không áp dụng"
+    }
+  ],
+  "families": []
+}

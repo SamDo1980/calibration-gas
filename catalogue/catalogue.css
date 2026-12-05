@@ -1,0 +1,192 @@
+/* One A4 page. Base layout from the landing page; colours + font restyled to match handyman.vn (override block at the end).
+   Footer: contacts only, light grey band. */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; color: #092c46; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet { width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column; background: #f3f7f9; }
+
+.cat-header {
+  display: flex; align-items: center; justify-content: space-between; padding: 5mm 12mm;
+  background: linear-gradient(rgba(255,255,255,.12), rgba(255,255,255,.12)), #eef8ff url('../src/assets/theme/theme-header-sky.png') center / cover;
+  border-bottom: 2px solid #e63720;
+}
+.cat-logo { width: 42mm; height: auto; }
+.cat-doc { margin: 0; color: #06263d; font-size: 11pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+
+.cat-hero {
+  min-height: 42mm; display: flex; align-items: center; padding: 6mm 12mm 7mm;
+  background: linear-gradient(90deg, rgba(4,33,53,.92) 0%, rgba(4,33,53,.78) 45%, rgba(4,33,53,.25) 80%, rgba(4,33,53,.08) 100%),
+    #06263d url('../src/assets/products/calibration-gas/hero.webp') 70% 100% / cover no-repeat;
+}
+.cat-hero-copy { max-width: 105mm; color: #fff; }
+.cat-eyebrow { margin: 0 0 3mm; font-size: 9pt; font-weight: 700; letter-spacing: .12em; display: flex; gap: .4em; align-items: center; }
+.cat-eyebrow::before { content: ''; width: 8mm; height: 2px; background: #e63720; margin-right: 2mm; }
+.cat-eyebrow span { color: #ff8a73; }
+.cat-hero h1 { margin: 0; font-size: 24pt; line-height: 1.15; font-weight: 700; }
+.cat-hero-text { margin: 3mm 0 0; color: rgb(255 255 255 / 88%); font-size: 10.5pt; line-height: 1.5; }
+
+
+.cat-block { margin: 4mm 12mm 0; padding: 3.5mm 5mm; border: 1px solid #dce6ed; border-radius: 8px; background: #fff; }
+.cat-h2 { margin: 0 0 2.5mm; color: #06263d; font-size: 13pt; font-weight: 700; display: flex; align-items: center; gap: 2.5mm; }
+.cat-h2::before { content: ''; width: 6mm; height: 2px; background: #e63720; }
+.cat-h3 { margin: 0 0 1.5mm; color: #06263d; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.cat-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.cat-table th { padding: 1.6mm 2mm; text-align: left; color: #fff; background: #06263d; font-weight: 700; }
+.cat-table th:last-child, .cat-price { text-align: right; }
+.cat-table td { padding: 1.5mm 2mm; border-bottom: 1px solid #dce6ed; vertical-align: top; }
+.cat-table tbody tr:nth-child(even) td { background: #f6f9fb; }
+.cat-mix { font-weight: 600; }
+.cat-cyl { white-space: nowrap; }
+.cat-code { color: #60788b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cat-price { font-weight: 700; color: #06263d; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cat-note, .cat-lead { margin: 2mm 0 0; color: #60788b; font-size: 8pt; line-height: 1.45; }
+.cat-lead { margin: 0 0 3mm; color: #092c46; font-size: 9pt; }
+.cat-columns { display: grid; grid-template-columns: 1.7fr 1fr; gap: 5mm; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 1.5mm; margin: 0 0 3mm; padding: 0; list-style: none; }
+.cat-chip { padding: 1mm 2.2mm; border: 1px solid #cbd9e3; border-radius: 999px; font-size: 7.8pt; color: #092c46; background: #fbfdfe; }
+.cat-chip strong { color: #06263d; }
+.cat-cyls { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.2mm; font-size: 8.5pt; }
+.cat-cyls strong { display: inline-block; min-width: 11mm; color: #e63720; }
+
+/* The site footer (two columns: company block · contacts), scaled to the sheet and pinned to the bottom. */
+.cat-footer { margin-top: auto; }
+.cat-footer .container { width: auto; max-width: none; padding-inline: 12mm; }
+/* Contacts only (no legal block): heading + the five links in one row spread across the page */
+.cat-footer .footer-grid { grid-template-columns: 1fr; padding-block: 5mm; }
+.cat-footer .footer-contact { display: flex; align-items: center; gap: 6mm; }
+.cat-footer .footer-title { font-size: 8pt; white-space: nowrap; }
+.cat-footer .footer-links { display: flex; flex: 1; justify-content: space-between; gap: 4mm; }
+.cat-footer a.footer-link { font-size: 9pt; color: #06263d; } /* navy: the catalogue footer sits on the light page, not the navy band */
+.cat-footer .footer-link-icon { width: 4mm; height: 4mm; }
+
+/* ── Handyman.vn theme (2026-12-02): colours + font only, layout unchanged ──────────────────────────
+   hull red #9E160D (deep #6E0F09), ink #212529, square corners. (Oswald dropped 2026-12-03: Be Vietnam Pro only.) */
+.sheet { background: #f4f4f4; color: #212529; }
+.cat-header { background: #fff; border-bottom: 3px solid #9e160d; }
+.cat-doc, .cat-h2, .cat-h3, .cat-eyebrow, .cat-hero h1, .cat-table th, .cat-footer .footer-title {
+  font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; text-transform: uppercase; letter-spacing: .04em;
+}
+.cat-doc { color: #9e160d; font-weight: 600; }
+/* Split hero: solid charcoal text panel on the left, the photo untinted on the right (red overlay clashed with the sunset). */
+.cat-hero { position: relative; background: #212529; overflow: hidden; }
+.cat-hero::after {
+  content: ''; position: absolute; inset: 0 0 0 52%;
+  background: url('../src/assets/products/calibration-gas/hero.webp') 60% 100% / cover no-repeat;
+  border-left: 3px solid #9e160d;
+}
+.cat-hero-copy { position: relative; z-index: 1; max-width: 92mm; }
+
+.cat-hero h1 { font-size: 28pt; font-weight: 700; letter-spacing: .02em; }
+.cat-eyebrow::before { background: #fff; }
+.cat-eyebrow span { color: #ffd2cc; }
+.cat-block { border-radius: 0; border-color: #ddd; border-top: 3px solid #9e160d; }
+.cat-h2 { color: #212529; font-size: 14pt; font-weight: 600; }
+.cat-h2::before { background: #9e160d; width: 1.2mm; height: 5mm; }
+.cat-h3 { color: #9e160d; font-weight: 600; }
+.cat-table th { background: #212529; font-weight: 500; }
+.cat-table td { border-bottom-color: #e3e3e3; }
+.cat-table tbody tr:nth-child(even) td { background: #f7f7f7; }
+.cat-price { color: #9e160d; }
+.cat-code, .cat-note { color: #6c757d; }
+.cat-lead, .cat-chip { color: #212529; }
+.cat-chip { border-radius: 0; border-color: #ccc; background: #fff; }
+.cat-chip strong { color: #212529; }
+.cat-cyls strong { color: #9e160d; }
+.cat-footer .footer-band { background: #ced4da; border-top: 3px solid #9e160d; }
+.cat-footer .footer-title { color: #9e160d; font-size: 9pt; font-weight: 600; }
+.cat-footer a.footer-link { color: #212529; }
+.cat-footer .footer-link-icon { color: #9e160d; }
+
+/* Custom mixtures (2026-12-02 redesign): 4 gas-group columns + an options strip. */
+.cat-gas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5mm 6mm; }
+.cat-gas-col .cat-h3 { padding-bottom: 1mm; border-bottom: 1.5px solid #9e160d; margin-bottom: 1.5mm; }
+.cat-gas-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .9mm; font-size: 8.3pt; line-height: 1.3; }
+.cat-gas-list li { display: grid; grid-template-columns: 13mm 1fr; gap: 1.5mm; }
+.cat-gas-list strong { color: #212529; white-space: nowrap; }
+.cat-gas-list span { color: #495057; }
+.cat-options { display: grid; grid-template-columns: 1.15fr 1fr 1.6fr; gap: 0; margin: 3.5mm 0 0; background: #f4f4f4; border-left: 3px solid #9e160d; }
+.cat-options > div { padding: 2mm 3mm; border-left: 1px solid #e0e0e0; }
+.cat-options > div:first-child { border-left: 0; }
+.cat-options dt { margin: 0 0 .6mm; color: #9e160d; font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.cat-options dd { margin: 0; font-size: 8pt; line-height: 1.4; color: #212529; }
+.cat-rule { margin: 0 0 2mm; padding: 1.4mm 3mm; background: #9e160d; color: #fff; font-size: 9pt; line-height: 1.3; }
+.cat-rule strong { font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+
+/* Fit fix (2026-12-03): sections never shrink, so overflow is real and measurable, not silently clipped. */
+.sheet > * { flex-shrink: 0; }
+.cat-hero::after { inset: 0 0 0 56%; }
+.cat-hero-copy { max-width: 112mm; }
+.cat-hero h1 { font-size: 23pt; white-space: nowrap; }
+.cat-hero-text { font-size: 9.5pt; margin-top: 2mm; }
+.cat-gas-list { gap: .5mm; line-height: 1.25; }
+.cat-block { margin-top: 3mm; padding: 3mm 5mm; }
+
+/* Plain style (2026-12-03): one font (Be Vietnam Pro) throughout, no decorative bars or accent borders. */
+.cat-doc, .cat-h2, .cat-h3, .cat-eyebrow, .cat-hero h1, .cat-table th, .cat-footer .footer-title, .cat-options dt, .cat-rule strong { letter-spacing: 0; }
+.cat-hero h1 { font-size: 22pt; }
+.cat-h2 { font-size: 13pt; font-weight: 700; gap: 0; }
+.cat-h2::before, .cat-eyebrow::before { content: none; }
+.cat-block { border: 1px solid #e3e3e3; border-top: 1px solid #e3e3e3; }
+.cat-gas-col .cat-h3 { border-bottom: 1px solid #ddd; }
+.cat-options { border-left: 0; }
+.cat-hero::after { border-left: 0; }
+
+/* ── Handyman Brand Guideline v1.1 (2026-12-03) — overrides everything above ─────────────────────────
+   Colours: Handyman Blue #204282 and Handyman Red #EC2125 lead (≈55% white/paper, 30% blue, 10% red);
+   Deep Red #9E160D for small headings; Work Black #242424 text; Paper #F7F6F6 background.
+   Type: Oswald 500–700 in capitals (+2–5% tracking) for headlines; Inter 400–600 for body, ≥ 6 pt. */
+:root { --hm-blue: #204282; --hm-red: #ec2125; --hm-deep: #9e160d; --hm-ink: #242424; --hm-muted: #625a5a; --hm-line: #e4dfdf; --hm-paper: #f7f6f6; }
+body, .sheet { font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; color: var(--hm-ink); }
+.sheet { background: var(--hm-paper); }
+.cat-doc, .cat-h2, .cat-h3, .cat-eyebrow, .cat-hero h1, .cat-table th, .cat-options dt, .cat-rule strong, .cat-footer .footer-title {
+  font-family: 'Oswald', 'Arial Narrow', 'Roboto Condensed', sans-serif; text-transform: uppercase;
+}
+/* Header: white with the full-colour logo (approved background), thin blue rule. */
+.cat-header { background: #fff; border-bottom: 3px solid var(--hm-blue); }
+.cat-doc { color: var(--hm-blue); font-weight: 600; letter-spacing: .05em; }
+/* Hero: Handyman Blue panel + photo; the red accent is the eyebrow. */
+.cat-hero { background: var(--hm-blue); }
+.cat-eyebrow { letter-spacing: .12em; font-weight: 500; }
+.cat-eyebrow span { color: #fff; }
+.cat-eyebrow { color: #ffb3b4; }
+.cat-hero h1 { font-weight: 700; letter-spacing: .03em; }
+/* Sections */
+.cat-block { background: #fff; border: 1px solid var(--hm-line); border-radius: 0; }
+.cat-h2 { color: var(--hm-blue); font-weight: 600; letter-spacing: .03em; }
+.cat-h3 { color: var(--hm-deep); font-weight: 500; letter-spacing: .04em; }
+.cat-gas-col .cat-h3 { border-bottom: 1px solid var(--hm-line); }
+.cat-table th { background: var(--hm-blue); color: #fff; font-weight: 500; letter-spacing: .04em; }
+.cat-table td { border-bottom-color: var(--hm-line); }
+.cat-table tbody tr:nth-child(even) td { background: var(--hm-paper); }
+.cat-price { color: var(--hm-ink); font-weight: 600; }
+.cat-note, .cat-code, .cat-gas-list span { color: var(--hm-muted); }
+.cat-lead, .cat-gas-list strong, .cat-options dd { color: var(--hm-ink); }
+/* The red "spark": the limits bar only. */
+.cat-rule { background: var(--hm-red); }
+.cat-rule strong { font-weight: 600; letter-spacing: .03em; }
+.cat-options { background: var(--hm-paper); }
+.cat-options dt { color: var(--hm-blue); font-weight: 600; letter-spacing: .04em; }
+.cat-options > div { border-left-color: var(--hm-line); }
+/* Footer: Paper band, blue rule, red heading, ink links. */
+.cat-footer .footer-band { background: #fff; border-top: 3px solid var(--hm-blue); }
+.cat-footer .footer-title { color: var(--hm-red); font-weight: 600; letter-spacing: .05em; }
+.cat-footer a.footer-link { color: var(--hm-ink); }
+.cat-footer .footer-link-icon { color: var(--hm-blue); }
+
+/* No separating lines (2026-12-04): drop rules and box borders; spacing and light fills do the grouping. */
+.cat-header, .cat-footer .footer-band { border: 0; }
+.cat-block { border: 0; padding-left: 0; padding-right: 0; }
+.cat-gas-col .cat-h3 { border-bottom: 0; padding-bottom: 0; }
+.cat-table td { border-bottom: 0; }
+.cat-table tbody tr:nth-child(even) td { background: #f7f6f6; }
+.cat-options > div { border-left: 0; }
+.cat-chip { border: 0; background: #f2f2f2; }
+
+/* No white panels (2026-12-04): everything sits on the Paper sheet; fills darkened slightly to stay visible on it. */
+.cat-header, .cat-block, .cat-footer .footer-band { background: transparent; }
+.cat-table tbody tr:nth-child(even) td { background: #ecebeb; }
+.cat-chip { background: #e9e8e8; }
+.cat-options { background: #ecebeb; }
+/* The hero now carries the site's SEO heading (2026-12-04), which is longer: wrap it inside the blue half. */
+.cat-hero h1 { white-space: normal; font-size: 20pt; line-height: 1.15; }
