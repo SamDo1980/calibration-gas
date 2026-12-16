@@ -145,7 +145,8 @@ export function createPaymentModal(checkout) {
     } else if (method === 'paypal') {
       // Redirect method: the customer approves the payment on PayPal's own page (new tab).
       const brand = element('img', 'paypal-modal-logo'); brand.src = `${'./'}assets/paypal.png`; brand.alt = 'PayPal'; brand.width = 360; brand.height = 91;
-      content.append(brand, element('p', 'paypal-modal-note', t('You will finish the payment securely on PayPal.')));
+      content.append(brand, element('p', 'paypal-modal-note', t('You will finish the payment securely on PayPal.')),
+        element('p', 'paypal-modal-note', t('PayPal charges in US dollars: the amount above is converted from VND at a reference rate.')));
       action.addEventListener('click', async () => {
         await openGateway();
       });

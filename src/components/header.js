@@ -1,5 +1,5 @@
 import { element } from '../lib/dom.js';
-import { language, t } from '../lib/locale.js';
+import { t } from '../lib/locale.js';
 import { createContactSales } from './contact-options.js';
 import { scrollToElement } from '../lib/scroll.js';
 import { productProfile } from '../lib/product-profile.js';
@@ -56,26 +56,6 @@ export function createHeader() {
   const mobileSales = createContactSales({ id: 'contact-options-menu', variant: 'menu', baseURL, onPick: () => close() });
   links.append(mobileSales.element);
 
-  const locales = element('div', 'language-switch');
-  locales.setAttribute('aria-label', 'Language / Ngôn ngữ');
-  locales.setAttribute('role', 'group');
-
-  for (const code of ['en', 'vi']) {
-    const button = element('button', 'language-option', code.toUpperCase());
-    button.type = 'button';
-    button.dataset.locale = code;
-    button.setAttribute('aria-label', code === 'en' ? 'English' : 'Tiếng Việt');
-    button.setAttribute('aria-pressed', String(code === language));
-    button.addEventListener('click', () => {
-      if (code === language) return;
-      const url = new URL(location.href);
-      url.searchParams.set('lang', code);
-      // q/group are already represented by URL state; configurator/contact drafts use session storage.
-      location.assign(url);
-    });
-    locales.append(button);
-  }
-
   const desktopSales = createContactSales({ id: 'contact-options-desktop', variant: 'desktop', baseURL });
 
   const toggle = element('button', 'header-menu', t('Menu'));
@@ -111,7 +91,7 @@ export function createHeader() {
   narrow.addEventListener('change', close);
   close();
 
-  nav.append(links, locales, desktopSales.element, toggle);
+  nav.append(links, desktopSales.element, toggle);
   inner.append(brand, nav);
   header.append(inner);
   return header;

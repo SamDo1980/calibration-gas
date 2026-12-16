@@ -10,11 +10,16 @@ import { createRegionSelect } from './region-select.js';
 import { createPaymentModal } from './payment-modal.js';
 import { paymentErrorMessage } from '../checkout/card-validation.js';
 
-export function createPaymentSummary(order, compact = false) {
+// shipping: the store's Viettel Post quote ({ status, fee }); the fee row follows it.
+export function createPaymentSummary(order, compact = false, shipping = null) {
   const list = element('dl', compact ? 'payment-summary summary-payment' : 'payment-summary');
+  const fee = shipping?.status === 'ready' ? formatPrice(shipping.fee, order.currency)
+    : shipping?.status === 'loading' ? t('Calculating…')
+    : shipping?.status === 'error' ? t('Unable to calculate')
+    : t('To be confirmed');
   const rows = [
     ['Merchandise subtotal', formatPrice(order.merchandiseSubtotal, order.currency)],
-    ['Shipping fee', t('To be confirmed')],
+    ['Shipping fee', fee],
   ];
   for (const [label, value] of rows) {
     const row = element('div'); row.append(element('dt', '', t(label)), element('dd', label === 'Shipping fee' ? 'shipping-status' : '', value)); list.append(row);
@@ -82,6 +87,8 @@ export function createOrderCompletion(checkout) {
     if (key === 'taxCode') form.append(invoiceRow);
     form.append(field); inputs.set(key, { group, input, error, field, caption, label });
   }
+  // Domestic only: the country is always Vietnam, so the field is not shown (order-draft.js fills it in).
+  inputs.get('country').field.hidden = true;
   shipping.content.append(form);
   invoiceBox.addEventListener('change', () => {
     // Ticking with an empty Company shows straight away what is now missing.
@@ -92,8 +99,9 @@ export function createOrderCompletion(checkout) {
 
   // Payment rows: radio · square app-style icon (assets/pay/) · name.
   const METHODS = [
-    // Only ZaloPay Gateway is offered (2026-12-04); card, PayPal and bank transfer removed from the page.
+    // ZaloPay (VND) and PayPal (charged in USD by the server) are offered; card and bank transfer stay out of the page.
     { value: 'zalopay', label: 'ZaloPay Gateway', logo: 'zalopay.png' },
+    { value: 'paypal', label: 'PayPal', logo: 'paypal.png' },
   ];
   function choices(title, options, onSelect) {
     const group = element('fieldset', 'payment-choice-group payment-methods');
@@ -119,6 +127,12 @@ export function createOrderCompletion(checkout) {
   // Orders are paid in full: the step goes straight to the payment method and its pay button.
   // Methods a currency cannot use are left out (PayPal has no VND, so it shows on the USD page only).
   const currency = checkout.getState().order.currency;
+  // Viettel Post fee: shown above the payment methods; payment stays locked until it is known.
+  const shippingNote = element('div', 'shipping-quote'); shippingNote.setAttribute('role', 'status'); shippingNote.setAttribute('aria-live', 'polite');
+  const shippingText = element('p', 'shipping-quote-text');
+  const shippingRetry = element('button', 'button shipping-quote-retry', t('Try again')); shippingRetry.type = 'button';
+  shippingRetry.addEventListener('click', () => checkout.retryShippingQuote());
+  shippingNote.append(shippingText, shippingRetry); payment.content.append(shippingNote);
   const methods = choices('Payment method', METHODS.filter(({ value }) => methodOffered(value, currency)), checkout.selectMethod);
   const cta = element('button', 'button button-primary payment-cta'); cta.type = 'button';
   cta.addEventListener('click', () => modal.open(cta));
@@ -167,6 +181,13 @@ export function createOrderCompletion(checkout) {
       caption.textContent = t(label) + (order.vatInvoice ? ' *' : '');
     }
     inputs.get('taxCode').field.hidden = !order.vatInvoice;
+    const quote = state.shipping;
+    shippingText.textContent = quote.status === 'loading' ? t('Calculating the Viettel Post shipping fee…')
+      : quote.status === 'ready' ? `${t('Viettel Post shipping fee')}: ${formatPrice(quote.fee, order.currency)}`
+      : quote.status === 'error' ? t(quote.error ?? 'Could not calculate the shipping fee. Please try again or contact sales.') : '';
+    shippingNote.dataset.status = quote.status;
+    shippingNote.hidden = !shippingText.textContent;
+    shippingRetry.hidden = quote.status !== 'error';
     for (const [value, button] of methods) {
       button.disabled = !state.methodAvailability[value];
       button.setAttribute('aria-pressed', String(!button.disabled && value === p.method));
@@ -204,12 +225,12 @@ export function createOrderCompletion(checkout) {
       confirmation.append(element('h3', '', t('Payment received')));
       const details = element('dl', 'payment-summary');
       const methodLabel = methods.get(p.method).querySelector('.payment-choice-title').textContent;
-      for (const [label, value] of [['Order reference', order.orderId], ['Amount paid', formatPrice(p.amountPaid, order.currency)], ['Payment method', methodLabel], ['Shipping fee', t('To be confirmed')]]) {
+      for (const [label, value] of [['Order reference', order.orderId], ['Amount paid', formatPrice(p.amountPaid, order.currency)], ['Payment method', methodLabel], ['Shipping fee', order.shipping.fee != null ? formatPrice(order.shipping.fee, order.currency) : t('To be confirmed')]]) {
         const row = element('div'); row.append(element('dt', '', t(label)), element('dd', '', value)); details.append(row);
       }
       const newOrder = element('button', 'button button-primary payment-new-order', t('Start a new order')); newOrder.type = 'button';
       newOrder.addEventListener('click', () => { checkout.startNewOrder(); scrollToElement(document.getElementById('find-your-sign')); });
-      confirmation.append(details, element('p', '', t('Shipping fee will be confirmed separately')), newOrder);
+      confirmation.append(details, element('p', '', t('Your order will be delivered by Viettel Post. We will contact you to confirm the delivery.')), newOrder);
     }
   }
   checkout.subscribe(render);

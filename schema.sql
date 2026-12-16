@@ -6,7 +6,12 @@ CREATE TABLE IF NOT EXISTS orders (
   currency TEXT NOT NULL DEFAULT 'VND',
   amount_usd REAL,
   fx_rate REAL,
-  order_total_vnd INTEGER,
+  order_total_vnd INTEGER,           -- goods + shipping, in VND
+  shipping_fee_vnd INTEGER,          -- Viettel Post fee included in order_total_vnd
+  shipping_carrier TEXT,
+  shipping_status TEXT,              -- BOOKED | FAILED (waybill created after payment)
+  shipping_tracking TEXT,            -- Viettel Post waybill number
+  shipping_error TEXT,
   company_name TEXT,
   tax_code TEXT,
   vat_invoice INTEGER NOT NULL DEFAULT 0,

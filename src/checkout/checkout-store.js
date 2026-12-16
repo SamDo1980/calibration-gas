@@ -17,11 +17,19 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
   const listeners = new Set();
   let session = {}, revision = 0, busy = false, error = null;
   let attemptKey = null;
-  const draft = () => buildOrderDraft(cart.getItems(), fields, currency, session);
-  const fingerprint = () => JSON.stringify(buildOrderDraft(cart.getItems(), fields, currency));
+  // Viettel Post fee for the current cart + address: idle (details incomplete) → loading → ready | error.
+  const idleQuote = () => ({ status: 'idle', fee: 0, hours: null, error: null, key: null });
+  const quoteKeyOf = order => JSON.stringify([order.items.map(item => [item.barcode, item.quantity, item.customMix ?? null]), order.shipping.address.trim(), order.shipping.cityProvince.trim()]);
+  let quote = idleQuote();
+  const draft = () => buildOrderDraft(cart.getItems(), fields, currency, session, quote);
+  const fingerprint = () => JSON.stringify(buildOrderDraft(cart.getItems(), fields, currency, {}, quote));
   try {
     const attempt = JSON.parse(storage?.getItem(ATTEMPT_KEY));
+    // The stored attempt carries the fee it was made with, so a reload can match it and keep checking its payment.
+    const savedQuote = quote;
+    if (Number.isSafeInteger(attempt?.shippingFee)) quote = { status: 'ready', fee: attempt.shippingFee, hours: attempt.shippingHours ?? null, error: null, key: null };
     if (paymentMode === 'live' && attempt?.fingerprint === fingerprint() && typeof attempt.key === 'string') {
+      quote.key = quoteKeyOf(draft());
       attemptKey = attempt.key;
       if (typeof attempt.orderId === 'string') session.orderId = attempt.orderId;
       if (typeof attempt.transactionId === 'string' && session.orderId) {
@@ -29,8 +37,8 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
         // Stored status is never evidence of payment. Recheck with the service.
         session.status = 'pending';
       }
-    }
-  } catch { /* Invalid storage is ignored. */ }
+    } else quote = savedQuote;
+  } catch { quote = idleQuote(); /* Invalid storage is ignored. */ }
 
   function snapshot() {
     const order = draft();
@@ -38,20 +46,50 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
     const shippingUnlocked = order.items.length > 0;
     const paymentUnlocked = shippingUnlocked && Object.keys(errors).length === 0;
     return { order, errors, shippingUnlocked, paymentUnlocked, busy, error, paymentMode, simulationStatus, configured: service.configured, methodAvailability,
-      canPay: paymentUnlocked && methodAvailability[fields.method] === true,
+      shipping: { status: quote.status, fee: quote.fee, hours: quote.hours, error: quote.error },
+      // Paying needs a known shipping fee: the amount charged is goods + Viettel Post.
+      canPay: paymentUnlocked && quote.status === 'ready' && methodAvailability[fields.method] === true,
       checkoutURL: session.checkoutURL ?? null, bank: session.bank ?? null };
   }
   function publish() {
     try {
       storage?.setItem(DRAFT_KEY, JSON.stringify({ version: 1, ...fields }));
       if (paymentMode === 'live') {
-        if (attemptKey) storage?.setItem(ATTEMPT_KEY, JSON.stringify({ key: attemptKey, fingerprint: fingerprint(), orderId: session.orderId, transactionId: session.transactionId }));
+        if (attemptKey) storage?.setItem(ATTEMPT_KEY, JSON.stringify({ key: attemptKey, fingerprint: fingerprint(), orderId: session.orderId, transactionId: session.transactionId, shippingFee: quote.status === 'ready' ? quote.fee : null, shippingHours: quote.hours }));
         else storage?.removeItem(ATTEMPT_KEY);
       }
     } catch { /* Keep the session usable when browser storage is unavailable. */ }
     listeners.forEach(listener => listener(snapshot()));
   }
-  function invalidate() { revision++; session = {}; simulationStatus = 'idle'; busy = false; error = null; attemptKey = null; publish(); }
+  // Ask Viettel Post for the fee once the cart and delivery details are complete (debounced while typing).
+  // A newer request or any change makes an older answer stale (quoteSerial).
+  let quoteTimer = null, quoteSerial = 0;
+  function scheduleQuote(force = false) {
+    const order = draft();
+    const complete = order.items.length > 0 && Object.keys(validateContact(order.customer, order.shipping, order.vatInvoice)).length === 0;
+    if (!complete) { clearTimeout(quoteTimer); quoteTimer = null; quoteSerial++; quote = idleQuote(); return; }
+    // Simulation mode has no backend: shipping is free there.
+    if (paymentMode === 'simulation') { quote = { status: 'ready', fee: 0, hours: null, error: null, key: null }; return; }
+    // The fee depends only on the cart and the address: picking a payment method or editing the email keeps it.
+    const key = quoteKeyOf(order);
+    if (!force && quote.key === key && (quote.status === 'ready' || quote.status === 'loading')) return;
+    clearTimeout(quoteTimer); quoteSerial++;
+    quote = { status: 'loading', fee: 0, hours: null, error: null, key };
+    const serial = quoteSerial;
+    quoteTimer = setTimeout(async () => {
+      quoteTimer = null;
+      try {
+        const result = await service.getShippingQuote(order);
+        if (serial !== quoteSerial) return;
+        quote = { status: 'ready', fee: result.fee, hours: result.hours, error: null, key };
+      } catch (failure) {
+        if (serial !== quoteSerial) return;
+        quote = { status: 'error', fee: 0, hours: null, error: typeof failure?.detail === 'string' ? failure.detail : null, key };
+      }
+      publish();
+    }, 600);
+  }
+  function invalidate() { revision++; session = {}; simulationStatus = 'idle'; busy = false; error = null; attemptKey = null; scheduleQuote(); publish(); }
   let firstCartEvent = true;
   cart.subscribe(() => { if (firstCartEvent) { firstCartEvent = false; return; } invalidate(); });
   function emit(type) { onEvent(type, structuredClone(draft())); }
@@ -66,6 +104,8 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
         error = failure instanceof PaymentServiceError ? failure.code : 'service_error';
         // The order behind a restored attempt is no longer known in this browser; start a fresh one.
         if (error === 'order_expired') { session = {}; attemptKey = null; }
+        // The server's Viettel Post fee differs from the one shown: fetch the current fee and let the customer review it.
+        if (error === 'shipping_changed') { session = {}; attemptKey = null; scheduleQuote(true); }
         // A network error is not proof that the provider failed a transaction.
         session.status = session.transactionId ? 'pending' : 'idle';
       }
@@ -99,8 +139,11 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
     }, 4000);
   }
   schedulePoll();
+  // A restored cart with complete details has no fee yet (unless a stored attempt carried one).
+  if (quote.status === 'idle') scheduleQuote();
   return {
     getState: snapshot,
+    retryShippingQuote() { if (quote.status === 'error') { scheduleQuote(true); publish(); } },
     subscribe(listener) { listeners.add(listener); listener(snapshot()); return () => listeners.delete(listener); },
     selectCountry(code) {
       const country = countryByCode(code);

@@ -38,3 +38,11 @@ export async function markPaid(db, id) {
     .run();
   return result.meta?.changes ? getOrder(db, id) : null;
 }
+
+// Result of booking the carrier waybill after payment: status BOOKED (tracking set) or FAILED (error says why).
+export async function setShipment(db, id, { status, tracking = null, error = null }) {
+  await db
+    .prepare(`UPDATE orders SET shipping_status = ?, shipping_tracking = ?, shipping_error = ?, updated_at = ? WHERE id = ?`)
+    .bind(status, tracking, error ? String(error).slice(0, 500) : null, new Date().toISOString(), id)
+    .run();
+}

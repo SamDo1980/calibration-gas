@@ -22,6 +22,8 @@ function doPost(e) {
         data.customerName || "",
         data.customerEmail || "",
         data.customerPhone || "",
+        data.shippingTracking || "",
+        data.shippingStatus || "",
       ]);
     }
 

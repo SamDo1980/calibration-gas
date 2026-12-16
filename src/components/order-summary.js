@@ -147,7 +147,8 @@ export function createOrderSummary({ catalogue, cart, announce, checkout }) {
   function updateBar() {
     const state = checkout?.getState(), order = state?.order;
     // Orders are paid in full, so the total becomes "Amount due now" once Payment unlocks.
-    const showDue = Boolean(order?.items.length && state.paymentUnlocked);
+    // "Amount due now" is goods + the Viettel Post fee, so it appears only once the fee is known.
+    const showDue = Boolean(order?.items.length && state.paymentUnlocked && state.shipping?.status === 'ready');
     barLabel.textContent = showDue ? t('Amount due now') : countText(totals);
     barAmount.textContent = formatPrice(showDue ? order.payment.amountDueNow : totals.amount, totals.currency);
     barAction.textContent = t('View order');
@@ -180,7 +181,7 @@ export function createOrderSummary({ catalogue, cart, announce, checkout }) {
   });
   checkout?.subscribe(state => {
     const { order } = state;
-    paymentFooter.replaceChildren(...(order.items.length && state.paymentUnlocked ? [createPaymentSummary(order, true)] : []));
+    paymentFooter.replaceChildren(...(order.items.length && state.paymentUnlocked ? [createPaymentSummary(order, true, state.shipping)] : []));
     updateBar();
     updateNextAction(state);
   });

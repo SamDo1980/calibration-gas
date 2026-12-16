@@ -15,7 +15,13 @@ export function createPaymentClient({ apiBase = null, fetcher = globalThis.fetch
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(timeout)
     });
-    if (!response.ok) throw new PaymentClientError('service_error');
+    if (!response.ok) {
+      // Keep the HTTP status and the server's own (customer-safe) message for callers that show it.
+      const failure = new PaymentClientError('service_error');
+      failure.status = response.status;
+      failure.detail = (await response.json().catch(() => null))?.error ?? null;
+      throw failure;
+    }
     return response.json();
   }
 
@@ -27,7 +33,8 @@ export function createPaymentClient({ apiBase = null, fetcher = globalThis.fetch
       if (!secureURL(result.payUrl)) throw new PaymentClientError('service_error');
       return result;
     },
-    getOrderStatus: orderId => request(`/order-status/${encodeURIComponent(orderId)}`)
+    getOrderStatus: orderId => request(`/order-status/${encodeURIComponent(orderId)}`),
+    getShippingQuote: payload => request('/shipping-quote', payload)
   };
 }
 

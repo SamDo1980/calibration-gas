@@ -28,15 +28,32 @@ export function createPaymentService({ apiBase = null, methods = {} } = {}, fetc
     configured: client.configured,
     capabilities: Object.fromEntries(METHODS.map(method => [method, client.configured && methods[method] === true])),
     
+    // Viettel Post fee for this cart and address. The server recomputes prices and weight; only SKUs, quantities and the address are sent.
+    async getShippingQuote(draft) {
+      const { fee, hours } = await client.getShippingQuote({
+        items: draft.items.map(item => ({ sku: item.barcode, quantity: item.quantity, ...(item.customMix ? { customMix: item.customMix } : {}) })),
+        shipping: { address: draft.shipping.address, city: draft.shipping.cityProvince },
+      });
+      if (!Number.isSafeInteger(fee) || fee < 0) throw new PaymentClientError('invalid_response');
+      return { fee, hours: Number.isFinite(hours) ? hours : null };
+    },
+
     async createOrderDraft(draft) {
       const { customer, shipping, payment } = draft;
-      const result = await client.createOrder({
+      let result;
+      try {
+        result = await client.createOrder({
+        expectedShippingFee: shipping.fee,
         method: payment.method,
         customerName: customer.fullName, customerEmail: customer.email, customerPhone: customer.phone,
         company: customer.company || null, taxCode: customer.taxCode || null, vatInvoice: draft.vatInvoice === true,
         shipping: { address: shipping.address, city: shipping.cityProvince, country: shipping.country, countryCode: shipping.countryCode },
         items: draft.items.map(item => ({ sku: item.barcode, quantity: item.quantity, ...(item.customMix ? { customMix: item.customMix } : {}) })),
-      });
+        });
+      } catch (failure) {
+        // 409: the server's Viettel Post fee no longer matches the one the customer saw.
+        throw failure?.status === 409 ? new PaymentClientError('shipping_changed') : failure;
+      }
       remember({ orderId: result.orderId, payUrl: result.payUrl, currency: draft.currency, amountDueNow: draft.payment.amountDueNow });
       return { orderId: result.orderId };
     },

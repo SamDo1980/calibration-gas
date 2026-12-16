@@ -329,3 +329,11 @@
   .payment-modal[data-payment-method='card'] .payment-logo-mastercard { width: 54px; }
 }
 .payment-new-order { margin-top: 14px; }
+
+/* Viettel Post shipping fee above the payment methods. */
+.shipping-quote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; font-size: var(--text-sm); }
+.shipping-quote[hidden] { display: none; }
+.shipping-quote-text { margin: 0; font-weight: 600; }
+.shipping-quote[data-status='loading'] .shipping-quote-text { font-weight: 400; color: var(--muted); }
+.shipping-quote[data-status='error'] .shipping-quote-text { color: #b3261e; font-weight: 400; }
+.shipping-quote-retry[hidden] { display: none; }

@@ -12,13 +12,30 @@ database_id = "392aedb3-eca8-486a-b8b8-a574b84d0ed9"
 
 [vars]
 # TODO: the site's public address (used for gateway return/callback URLs). Empty = the request's own origin.
-SITE_URL = ""
+SITE_URL = "https://calibrationgas.handyman.vn"
+
 # After-payment steps switch on only when their variable is set. Secrets (never put them here):
 #   ZALOPAY_APP_ID, ZALOPAY_KEY1, ZALOPAY_KEY2  (without them ZaloPay runs in sandbox)
 #   ODOO_API_KEY
+#   PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID  (PayPal; PAYPAL_ENV = "live" below once approved)
+#   VTP_TOKEN  (Viettel Post long-lived token: /v2/user/Login then /v2/user/ownerconnect, valid 1 year)
 ODOO_URL = "https://dlvcorpodoo.odoo.com"
 ODOO_DB = "samdo1980-dlvcorpodoo-main-36621845"
 ODOO_USERNAME = "marketing@samaser.com.vn"
+ODOO_COMPANY = "0307940363"
+
+# PayPal charges in USD: the VND total is converted at this reference rate (the page itself shows VND only).
+USD_VND_RATE = "26000"
+# PAYPAL_ENV = "live"   # omit to stay on the PayPal sandbox
+# PAYPAL_BRAND_NAME = "Handyman"
+
+VTP_API_BASE = "https://partner.viettelpost.vn"
+VTP_SENDER_ADDRESS = ""
+VTP_ORDER_SERVICE = ""
+VTP_SENDER_NAME = ""
+VTP_SENDER_PHONE = ""
+
 # TODO: Apps Script web-app URL of this site's Google Sheet (payment-kit/server/after-paid/google-sheets-apps-script.gs).
 # Leave unset to skip the Sheets row.
 # GOOGLE_SHEETS_WEBHOOK_URL = ""
+

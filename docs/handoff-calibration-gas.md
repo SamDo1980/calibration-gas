@@ -18,6 +18,19 @@ Follows template §16. Horizontal step bar **Dung tích → Hỗn hợp → Ki�
 3. **Review:** product name, cylinder, unit price, quantity, `THÊM VÀO GIỎ HÀNG`. Shows ✓ once the cart has an item.
 4. **Shipping & invoice** (VAT invoice optional). 5. **Payment:** ZaloPay Gateway only.
 
+## Domestic storefront: Viettel Post + ZaloPay/PayPal — 2026-12-15
+- **Vietnam only, VND only.** `language` is fixed to `vi` (`?lang=en` is ignored, EN button removed from the header); the country field is hidden and always Vietnam; phone numbers are validated as Vietnamese numbers.
+- **Shipping fee = Viettel Post.** `POST /api/shipping-quote` (`functions/api/shipping-quote.js`, `functions/_lib/shipping.js`) calls Viettel Post "Tính cước sử dụng địa chỉ chi tiết" (`/v2/order/getPriceNlp`, `NATIONAL_TYPE: 1`) with the address string `"<address>, <province>"`. The checkout store (`checkout-store.js`) asks for the fee once the contact details are complete; payment stays locked until it is known. The amount charged = goods + fee. `create-order` recomputes the fee and rejects (409) if it differs from what the customer saw.
+- **Payment: ZaloPay (VND) and PayPal.** PayPal cannot charge VND, so the server charges USD = VND total ÷ `USD_VND_RATE` (default 26,000); the page says so in the PayPal window. New routes: `/api/paypal/return`, `/api/webhook/paypal`.
+- **Orders:** `orders.shipping_fee_vnd`, `shipping_carrier` added (run `migrations/0002-shipping-viettelpost.sql` on an existing database **before** deploying); `order_total_vnd` now includes shipping; Odoo gets a "Phí vận chuyển Viettel Post" line and the note.
+- **Needs your input before go-live:**
+  1. Secrets `VTP_TOKEN` (Login → ownerconnect, valid 1 year), `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`; `PAYPAL_ENV = "live"` when approved.
+  2. `wrangler.toml`: `VTP_SENDER_ADDRESS` (warehouse) and `VTP_ORDER_SERVICE` (service code of the account). Until set, shipping cannot be quoted and nobody can pay.
+  3. **Parcel weights are ESTIMATES** (`CYLINDER_SHIPPING_GRAMS` in `functions/_lib/shipping.js`: 8 L 7 kg, 10 L 9 kg, 40 L 60 kg). Replace with real weighed values.
+  4. Confirm with Viettel Post that **compressed-gas cylinders** can be carried on the account's service.
+- **Waybill is created automatically after payment** (`bookShipment` in `functions/_lib/shipping.js`, called from `functions/_lib/order-success.js` via `POST /v2/order/createOrderNlp`, `ORDER_PAYMENT: 1` = no COD, `CHECK_UNIQUE`). Result is saved on the order (`shipping_status` BOOKED/FAILED, `shipping_tracking`, `shipping_error`) and the tracking number goes to the Odoo note and the Sheet. If booking fails, the order is still paid: Odoo gets "CHƯA TẠO ĐƯỢC VẬN ĐƠN" and sales book the parcel by hand. Needs `VTP_SENDER_NAME` and `VTP_SENDER_PHONE` in `wrangler.toml`; run `migrations/0003-shipment-booking.sql` before deploying; add two columns (tracking, status) to the Google Sheet and redeploy the Apps Script. Addresses are capped at 150 bytes (~100 Vietnamese characters), checked on the form and on the server. The delivery-time field (`KPI_HT`) is stored but not shown, and the customer is not emailed the tracking number yet.
+- **Tested locally** with a mock API: quote → total, payment locked while loading/error, PayPal request carries `expectedShippingFee`, reload keeps a pending attempt. Not tested against the real Viettel Post, ZaloPay or PayPal.
+
 ## Recent changes — 2026-12-04
 - **Wording spec applied** (header `CHỌN CẤU HÌNH` / `CẦN HỖ TRỢ?`, SEO H1, hero description, cart/checkout labels). English labels come from an `en` override map in `src/lib/locale.js`.
 - **Hero highlights:** `30+ loại khí · Hỗn hợp tùy chỉnh` on one line; the count comes from `GASES` (rounded down to tens). `XEM CATALOGUE` opens the PDF in a new tab.

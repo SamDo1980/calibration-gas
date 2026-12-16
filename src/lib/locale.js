@@ -1,5 +1,6 @@
-// Vietnamese is this product page's default language (2026-12-02); English via ?lang=en.
-export const language = new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'vi';
+// Domestic (Vietnam-only) storefront since 2026-12-15: the page is always Vietnamese with prices in VND.
+// The English map below is kept only so the template's translation check still passes.
+export const language = 'vi';
 document.documentElement.lang = language;
 const vi = {
   'Waiting for payment confirmation': 'Đang chờ xác nhận thanh toán',
@@ -227,6 +228,20 @@ const vi = {
   "Need a special configuration?": "Cần cấu hình đặc biệt?",
   "Contact sales.": "Liên hệ sales.",
   'NEXT': 'TIẾP TỤC', 'BACK': 'QUAY LẠI',
+  // Domestic storefront (2026-12-15): Vietnam only, Viettel Post shipping, ZaloPay + PayPal.
+  'Phone / WhatsApp': 'Số điện thoại',
+  'Enter a valid international phone number': 'Vui lòng nhập số điện thoại hợp lệ (ví dụ 0901234567)',
+  'Shipping Address': 'Địa chỉ nhận hàng (số nhà, đường, phường/xã)',
+  'Shipping fee': 'Phí vận chuyển',
+  'Viettel Post shipping fee': 'Phí vận chuyển Viettel Post',
+  'Calculating…': 'Đang tính…', 'Unable to calculate': 'Chưa tính được',
+  'Calculating the Viettel Post shipping fee…': 'Đang tính phí vận chuyển Viettel Post…',
+  'Could not calculate the shipping fee. Please try again or contact sales.': 'Không tính được phí vận chuyển. Vui lòng thử lại hoặc liên hệ sales.',
+  'Try again': 'Thử lại',
+  'Address is too long. Please shorten it.': 'Địa chỉ quá dài (tối đa khoảng 100 ký tự). Vui lòng rút gọn.',
+  'The shipping fee has changed. Please check the new amount and pay again.': 'Phí vận chuyển đã thay đổi. Vui lòng kiểm tra số tiền mới và thanh toán lại.',
+  'Your order will be delivered by Viettel Post. We will contact you to confirm the delivery.': 'Đơn hàng sẽ được giao qua Viettel Post. Chúng tôi sẽ liên hệ với bạn để xác nhận giao hàng.',
+  'PayPal charges in US dollars: the amount above is converted from VND at a reference rate.': 'PayPal thu bằng đô la Mỹ: số tiền ở trên được quy đổi từ VND theo tỷ giá tham khảo.',
 };
 // English relabels for keys whose wording changed (2026-12-04 spec) without renaming the key.
 const en = {

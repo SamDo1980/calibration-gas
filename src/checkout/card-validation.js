@@ -25,4 +25,6 @@ export function validateCard(values, now = new Date()) {
 // Only allowlisted customer copy crosses the UI boundary, never raw error messages.
 export const paymentErrorMessage = code => code === 'invalid_response'
   ? 'Payment response could not be verified'
-  : "We couldn't start the payment. Please try again.";
+  : code === 'shipping_changed'
+    ? 'The shipping fee has changed. Please check the new amount and pay again.'
+    : "We couldn't start the payment. Please try again.";

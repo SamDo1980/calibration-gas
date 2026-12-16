@@ -79,7 +79,7 @@ async function start() {
   // Custom gas mixtures already in the order are rebuilt first, so the cart can restore them.
   for (const product of loadCustomProducts(storage, productProfile.productImage)) catalogue.register(product);
   const cart = createCartStore(catalogue, storage, language);
-  const checkout = createCheckoutStore({ cart, storage, currency: language === 'vi' ? 'VND' : 'USD', language, config: checkoutConfig,
+  const checkout = createCheckoutStore({ cart, storage, currency: 'VND', language, config: checkoutConfig,
     service: createPaymentService(checkoutConfig),
     onEvent: (type, order) => window.dispatchEvent(new CustomEvent(`hyperion:${type}`, { detail: order })),
   });
