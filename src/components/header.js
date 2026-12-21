@@ -2,13 +2,14 @@ import { element } from '../lib/dom.js';
 import { t } from '../lib/locale.js';
 import { createContactSales } from './contact-options.js';
 import { scrollToElement } from '../lib/scroll.js';
+import { policyHref } from '../data/policies.js';
 import { productProfile } from '../lib/product-profile.js';
 
 function scrollToSection(href) {
   scrollToElement(document.querySelector(href), { focus: true });
 }
 
-export function createHeader() {
+export function createHeader({ home = true } = {}) {
   const baseURL = import.meta.env?.BASE_URL ?? './';
   const header = element('header', 'site-header');
   const inner = element('div', 'container header-inner');
@@ -35,7 +36,7 @@ export function createHeader() {
 
   for (const [label, href] of sectionLinks) {
     const link = element('a', 'header-section-link', t(label));
-    link.href = href;
+    link.href = home ? href : `./${href}`;
     link.addEventListener('click', event => {
       const target = document.querySelector(href);
       if (!target) return;
@@ -51,6 +52,11 @@ export function createHeader() {
   catalogue.href = `${baseURL}${productProfile.catalogueURL}`;
   catalogue.download = productProfile.catalogueFile;
   links.append(catalogue);
+
+  const policies = element('a', 'header-section-link', t('POLICIES'));
+  policies.href = policyHref();
+  if (!home) policies.setAttribute('aria-current', 'page');
+  links.append(policies);
 
   // Contact sales opens the three direct contact options (phone, WhatsApp, Zalo) — no form.
   const mobileSales = createContactSales({ id: 'contact-options-menu', variant: 'menu', baseURL, onPick: () => close() });

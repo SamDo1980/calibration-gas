@@ -6,7 +6,7 @@
 .site-footer { padding: 0; }
 .footer-band { border-top: 3px solid var(--hyperion-red, #e63720); color: #fff; }
 
-.footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 32px 64px; padding-block: 40px; }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 32px 56px; padding-block: 40px; }
 
 /* Company block */
 .footer-legal { display: grid; justify-items: start; gap: 16px; min-width: 0; }
@@ -17,8 +17,9 @@
 .footer-badge img { display: block; width: auto; height: 44px; }
 .footer-badge:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-/* Contacts */
-.footer-contact { display: grid; gap: 16px; }
+/* Policies and contacts */
+.footer-contact, .footer-policies { display: grid; gap: 16px; align-content: start; }
+.footer-policy-links { display: grid; justify-items: start; gap: 12px; }
 .footer-title { margin: 0; color: #ff8a73; font-size: 14px; line-height: 1.5; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .footer-links { display: grid; grid-template-columns: repeat(2, max-content); gap: 12px 40px; }
 a.footer-link {
@@ -32,10 +33,14 @@ a.footer-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; bord
 img.footer-link-icon { border-radius: 5px; }
 
 @media (max-width: 1023.98px) {
-  .footer-grid { gap: 24px 32px; }
+  .footer-grid { grid-template-columns: auto auto; justify-content: space-between; gap: 24px 32px; }
+  .footer-legal { grid-column: 1 / -1; }
   .footer-links { gap: 12px 24px; }
 }
 @media (max-width: 767.98px) {
+  .footer-legal { grid-column: auto; }
+  .footer-policies { justify-items: center; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 12%); width: 100%; }
+  .footer-policy-links { justify-items: center; gap: 4px; }
   .footer-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 24px; padding-block: 32px; }
   .footer-legal { justify-items: center; }
   .footer-contact { justify-items: center; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 12%); width: 100%; }

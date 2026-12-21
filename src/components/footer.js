@@ -1,6 +1,7 @@
 import { element } from '../lib/dom.js';
 import { t } from '../lib/locale.js';
 import { corporate } from '../data/corporate.js';
+import { POLICIES, policyHref } from '../data/policies.js';
 
 // One navy ocean band (also used by the catalogue). The filled icons are the
 // catalogue's own; Zalo uses its app icon.
@@ -73,7 +74,20 @@ export function createFooter() {
   );
   contact.append(heading, links);
 
-  grid.append(legal, contact);
+  // Policies: the four sales policies, each opening its text on the policies page.
+  const policies = element('nav', 'footer-policies');
+  policies.setAttribute('aria-labelledby', 'footer-policies-title');
+  const policiesHeading = element('h2', 'footer-title', t('Policies'));
+  policiesHeading.id = 'footer-policies-title';
+  const policyLinks = element('div', 'footer-policy-links');
+  policyLinks.append(...POLICIES.map(({ id, label }) => {
+    const link = element('a', 'footer-link', t(label));
+    link.href = policyHref(id);
+    return link;
+  }));
+  policies.append(policiesHeading, policyLinks);
+
+  grid.append(legal, policies, contact);
   band.append(grid);
   footer.append(band);
   return footer;

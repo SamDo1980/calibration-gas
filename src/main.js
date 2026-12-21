@@ -95,6 +95,7 @@ async function start() {
   workflow.append(shopping, summary.element);
   document.querySelector('#main').replaceChildren(createHero(products), createWhyHandyman(), workflow, createFinalCta());
   document.querySelector('#main').after(createFooter());
+  if (location.hash === '#find-your-sign') document.querySelector(location.hash)?.scrollIntoView();
 }
 
 start().catch(() => {
