@@ -26,6 +26,7 @@ const afterShipment = runAfterPaid([
       note: [
         order.shipping_tracking ? `Mã vận đơn Viettel Post: ${order.shipping_tracking}` : "",
         order.shipping_status === "FAILED" ? "CHƯA TẠO ĐƯỢC VẬN ĐƠN VIETTEL POST — cần tạo thủ công (xem cột shipping_error của đơn)" : "",
+        order.shipping_fee_vnd != null && !order.shipping_status ? "Cần tạo vận đơn Viettel Post thủ công" : "",
         order.shipping_fee_vnd != null ? `Giao hàng qua Viettel Post — phí vận chuyển ${order.shipping_fee_vnd} VND (khách đã thanh toán)` : "",
         order.vat_invoice ? `Yêu cầu xuất hoá đơn VAT — Công ty: ${order.company_name || ""} — MST: ${order.tax_code || ""}` : "",
       ].filter(Boolean).join("\n"),
@@ -71,11 +72,12 @@ const afterShipment = runAfterPaid([
   }),
 ]);
 
-// Book the Viettel Post waybill first so Odoo and the Sheet can carry its number. A failure never blocks
+// Waybills are made by hand (business decision): automatic booking runs only with VTP_AUTO_BOOK = "true".
+// When it is on, book the Viettel Post waybill first so Odoo and the Sheet can carry its number. A failure never blocks
 // the other steps: the order is marked FAILED (with the reason) and sales book the parcel by hand.
 export async function handlePaymentSuccess(env, order) {
   let shipment = {};
-  if (env.VTP_TOKEN && order.shipping_carrier === SHIPPING_CARRIER) {
+  if (env.VTP_AUTO_BOOK === "true" && env.VTP_TOKEN && order.shipping_carrier === SHIPPING_CARRIER) {
     try {
       const { trackingCode } = await bookShipment(env, order, parseItems(order));
       shipment = { status: "BOOKED", tracking: trackingCode };

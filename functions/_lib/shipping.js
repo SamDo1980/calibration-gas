@@ -7,7 +7,7 @@
 //   VTP_SENDER_ADDRESS      địa chỉ kho gửi hàng, ví dụ "Số 1 đường A, Phường B, Thành phố Hồ Chí Minh"
 //   VTP_ORDER_SERVICE       mã dịch vụ chính của tài khoản (lấy từ API "Lấy danh sách dịch vụ")
 //   VTP_ORDER_SERVICE_ADD   (tuỳ chọn) mã dịch vụ cộng thêm
-//   VTP_SENDER_NAME, VTP_SENDER_PHONE  người gửi trên vận đơn (bắt buộc để tự tạo vận đơn sau khi khách thanh toán)
+//   VTP_SENDER_NAME, VTP_SENDER_PHONE  người gửi trên vận đơn (chỉ cần khi bật VTP_AUTO_BOOK = "true"; mặc định tắt, vận đơn tạo tay)
 //   VTP_API_BASE            mặc định https://partner.viettelpost.vn (môi trường thử: https://partnerdev.viettelpost.vn)
 import { PaymentError } from "../../payment-kit/server/index.js";
 
