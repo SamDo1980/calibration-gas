@@ -30,12 +30,13 @@ export function createPaymentService({ apiBase = null, methods = {} } = {}, fetc
     
     // Viettel Post fee for this cart and address. The server recomputes prices and weight; only SKUs, quantities and the address are sent.
     async getShippingQuote(draft) {
-      const { fee, hours } = await client.getShippingQuote({
+      const reply = await client.getShippingQuote({
         items: draft.items.map(item => ({ sku: item.barcode, quantity: item.quantity, ...(item.customMix ? { customMix: item.customMix } : {}) })),
         shipping: { address: draft.shipping.address, city: draft.shipping.cityProvince },
       });
-      if (!Number.isSafeInteger(fee) || fee < 0) throw new PaymentClientError('invalid_response');
-      return { fee, hours: Number.isFinite(hours) ? hours : null };
+      const options = Array.isArray(reply.options) ? reply.options : [];
+      if (!options.length || !options.every(o => typeof o.code === 'string' && Number.isSafeInteger(o.fee) && o.fee >= 0)) throw new PaymentClientError('invalid_response');
+      return { options: options.map(o => ({ code: o.code, name: String(o.name ?? o.code), fee: o.fee, hours: Number.isFinite(o.hours) ? o.hours : null })) };
     },
 
     async createOrderDraft(draft) {
@@ -44,6 +45,7 @@ export function createPaymentService({ apiBase = null, methods = {} } = {}, fetc
       try {
         result = await client.createOrder({
         expectedShippingFee: shipping.fee,
+        shippingService: shipping.service,
         method: payment.method,
         customerName: customer.fullName, customerEmail: customer.email, customerPhone: customer.phone,
         company: customer.company || null, taxCode: customer.taxCode || null, vatInvoice: draft.vatInvoice === true,

@@ -1,6 +1,6 @@
 import { runAfterPaid, odooSaleOrderStep, googleSheetStep } from "../../payment-kit/server/after-paid/index.js";
 import { setShipment } from "../../payment-kit/server/orders.js";
-import { bookShipment, SHIPPING_CARRIER } from "./shipping.js";
+import { bookShipment, isViettelPost, serviceName, serviceOfCarrier } from "./shipping.js";
 import { hasVtpCredentials } from "./vtp-auth.js";
 
 // "CO 500 ppm; CH4 3 % — nền N2 — bình 8 L": the recipe the sales team needs to fill the cylinder.
@@ -28,7 +28,7 @@ const afterShipment = runAfterPaid([
         order.shipping_tracking ? `Mã vận đơn Viettel Post: ${order.shipping_tracking}` : "",
         order.shipping_status === "FAILED" ? "CHƯA TẠO ĐƯỢC VẬN ĐƠN VIETTEL POST — cần tạo thủ công (xem cột shipping_error của đơn)" : "",
         order.shipping_fee_vnd != null && !order.shipping_status ? "Cần tạo vận đơn Viettel Post thủ công" : "",
-        order.shipping_fee_vnd != null ? `Giao hàng qua Viettel Post — phí vận chuyển ${order.shipping_fee_vnd} VND (khách đã thanh toán)` : "",
+        order.shipping_fee_vnd != null ? `Giao hàng qua Viettel Post, gói ${serviceName(serviceOfCarrier(order.shipping_carrier))} (${serviceOfCarrier(order.shipping_carrier)}) — phí vận chuyển ${order.shipping_fee_vnd} VND (khách đã thanh toán)` : "",
         order.vat_invoice ? `Yêu cầu xuất hoá đơn VAT — Công ty: ${order.company_name || ""} — MST: ${order.tax_code || ""}` : "",
       ].filter(Boolean).join("\n"),
       customer: {
@@ -78,7 +78,7 @@ const afterShipment = runAfterPaid([
 // the other steps: the order is marked FAILED (with the reason) and sales book the parcel by hand.
 export async function handlePaymentSuccess(env, order) {
   let shipment = {};
-  if (env.VTP_AUTO_BOOK === "true" && hasVtpCredentials(env) && order.shipping_carrier === SHIPPING_CARRIER) {
+  if (env.VTP_AUTO_BOOK === "true" && hasVtpCredentials(env) && isViettelPost(order.shipping_carrier)) {
     try {
       const { trackingCode } = await bookShipment(env, order, parseItems(order));
       shipment = { status: "BOOKED", tracking: trackingCode };

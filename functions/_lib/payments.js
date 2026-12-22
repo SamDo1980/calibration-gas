@@ -2,7 +2,7 @@ import { createPaymentKit, PaymentError, zalopayProvider, paypalProvider } from 
 import { resolveOrderItems } from "./catalog.js";
 import { nextOrderId } from "./order-id.js";
 import { handlePaymentSuccess } from "./order-success.js";
-import { quoteShipping, SHIPPING_CARRIER } from "./shipping.js";
+import { quoteShipping, carrierValue, serviceName } from "./shipping.js";
 
 // PayPal cannot charge VND, so it is charged in USD at this reference rate (the page shows VND).
 const DEFAULT_USD_VND_RATE = 26000;
@@ -23,7 +23,7 @@ export const payments = createPaymentKit({
     if (!items.length) throw new PaymentError("Giỏ hàng trống hoặc sản phẩm không hợp lệ");
 
     // The shipping fee is recomputed here; the browser's figure is only checked against it, never trusted.
-    const quote = await quoteShipping(env, { items, subtotal, address: shipping.address, city: shipping.city });
+    const quote = await quoteShipping(env, { items, subtotal, address: shipping.address, city: shipping.city, service: body.shippingService });
     if (Number(body.expectedShippingFee) !== quote.fee) {
       throw new PaymentError("Phí vận chuyển đã thay đổi. Vui lòng kiểm tra lại số tiền và thanh toán lại.", 409);
     }
@@ -32,7 +32,7 @@ export const payments = createPaymentKit({
     const rate = usdRate(env);
     const totalUsd = Math.round((totalVnd / rate) * 100) / 100;
 
-    const note = items.map((i) => `${i.quantity}x ${i.name} (${i.variant})`).join("; ");
+    const note = `${items.map((i) => `${i.quantity}x ${i.name} (${i.variant})`).join("; ")} — Viettel Post ${serviceName(quote.service)} (${quote.service})`;
     return {
       amounts: { VND: totalVnd, USD: totalUsd },
       description: note,
@@ -42,7 +42,7 @@ export const payments = createPaymentKit({
         amount_usd: totalUsd,
         fx_rate: rate,
         shipping_fee_vnd: quote.fee,
-        shipping_carrier: SHIPPING_CARRIER,
+        shipping_carrier: carrierValue(quote.service),
         customer_name: body.customerName || null,
         customer_email: body.customerEmail || null,
         customer_phone: body.customerPhone || null,

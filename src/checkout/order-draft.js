@@ -34,6 +34,7 @@ export function restoreDraft(storage) {
     shipping,
     wantsInvoice: saved?.wantsInvoice === true,
     method: PAYMENT_METHODS.includes(saved?.method) ? saved.method : null,
+    shippingService: typeof saved?.shippingService === 'string' ? saved.shippingService.slice(0, 20) : null,
   };
 }
 
@@ -84,7 +85,7 @@ export function buildOrderDraft(items, fields, currency, session = {}, quote = {
     // The tax code is sent only with an invoice request (it stays in the form if the box is unticked).
     customer: { ...cleanFields(fields.customer, CUSTOMER_FIELDS), ...(fields.wantsInvoice ? {} : { taxCode: '' }) },
     shipping: { ...cleanFields(fields.shipping, SHIPPING_FIELDS), carrier: 'viettelpost',
-      feeStatus: quoted ? 'quoted' : 'to_be_confirmed', fee: quoted ? shippingFee : null, estimatedHours: quoted ? quote.hours ?? null : null },
+      feeStatus: quoted ? 'quoted' : 'to_be_confirmed', fee: quoted ? shippingFee : null, service: quoted ? quote.service ?? null : null, estimatedHours: quoted ? quote.hours ?? null : null },
     vatInvoice: fields.wantsInvoice === true,
     merchandiseSubtotal,
     payment: {

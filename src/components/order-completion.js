@@ -133,6 +133,31 @@ export function createOrderCompletion(checkout) {
   const shippingRetry = element('button', 'button shipping-quote-retry', t('Try again')); shippingRetry.type = 'button';
   shippingRetry.addEventListener('click', () => checkout.retryShippingQuote());
   shippingNote.append(shippingText, shippingRetry); payment.content.append(shippingNote);
+  // Viettel Post services: the customer picks one; each has its own fee and delivery time.
+  const serviceGroup = element('fieldset', 'shipping-services');
+  const serviceList = element('div', 'shipping-service-list');
+  serviceGroup.append(element('legend', 'payment-group-title', t('Choose a shipping service')), serviceList);
+  payment.content.append(serviceGroup);
+  let renderedServices = '';
+  function renderServices(quote, currency) {
+    serviceGroup.hidden = quote.status !== 'ready' || !quote.options.length;
+    const signature = JSON.stringify(quote.options);
+    // Rebuilt only when the prices change, so keyboard focus stays on the chosen radio.
+    if (signature !== renderedServices) {
+      renderedServices = signature;
+      serviceList.replaceChildren(...quote.options.map(option => {
+        const row = element('label', 'shipping-service');
+        const radio = element('input'); radio.type = 'radio'; radio.name = 'shipping-service'; radio.value = option.code;
+        radio.addEventListener('change', () => checkout.selectShippingService(option.code));
+        const copy = element('span', 'shipping-service-copy');
+        copy.append(element('strong', '', option.name));
+        if (option.hours) copy.append(element('span', 'shipping-service-time', `${t('About')} ${option.hours} ${t('hours')}`));
+        row.append(radio, copy, element('span', 'shipping-service-fee', formatPrice(option.fee, currency)));
+        return row;
+      }));
+    }
+    for (const radio of serviceList.querySelectorAll('input')) radio.checked = radio.value === quote.service;
+  }
   const methods = choices('Payment method', METHODS.filter(({ value }) => methodOffered(value, currency)), checkout.selectMethod);
   const cta = element('button', 'button button-primary payment-cta'); cta.type = 'button';
   cta.addEventListener('click', () => modal.open(cta));
@@ -188,6 +213,7 @@ export function createOrderCompletion(checkout) {
     shippingNote.dataset.status = quote.status;
     shippingNote.hidden = !shippingText.textContent;
     shippingRetry.hidden = quote.status !== 'error';
+    renderServices(quote, order.currency);
     for (const [value, button] of methods) {
       button.disabled = !state.methodAvailability[value];
       button.setAttribute('aria-pressed', String(!button.disabled && value === p.method));

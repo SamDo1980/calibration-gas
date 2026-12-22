@@ -6,7 +6,8 @@
 //   secret VTP_USERNAME, VTP_PASSWORD  tài khoản Partner; web tự lấy token (xem vtp-auth.js)
 //   secret VTP_TOKEN        (tuỳ chọn) token lấy sẵn, nếu đặt thì không đăng nhập
 //   VTP_SENDER_ADDRESS      địa chỉ kho gửi hàng, ví dụ "Số 1 đường A, Phường B, Thành phố Hồ Chí Minh"
-//   VTP_ORDER_SERVICE       mã dịch vụ chính của tài khoản (lấy từ API "Lấy danh sách dịch vụ")
+//   VTP_SERVICES            các mã dịch vụ cho khách chọn, cách nhau bằng dấu phẩy (lấy từ API "Lấy danh sách dịch vụ")
+//   VTP_ORDER_SERVICE       mã mặc định khi không đặt VTP_SERVICES
 //   VTP_ORDER_SERVICE_ADD   (tuỳ chọn) mã dịch vụ cộng thêm
 //   VTP_SENDER_NAME, VTP_SENDER_PHONE  người gửi trên vận đơn (chỉ cần khi bật VTP_AUTO_BOOK = "true"; mặc định tắt, vận đơn tạo tay)
 //   VTP_API_BASE            mặc định https://partner.viettelpost.vn (môi trường thử: https://partnerdev.viettelpost.vn)
@@ -14,6 +15,18 @@ import { PaymentError } from "../../payment-kit/server/index.js";
 import { hasVtpCredentials, vtpPost } from "./vtp-auth.js";
 
 export const SHIPPING_CARRIER = "viettelpost";
+
+// Tên hiển thị cho khách theo mã dịch vụ. Mã không có ở đây thì hiện chính mã đó.
+const SERVICE_NAMES = {
+  VTK: "Tiết kiệm", LCOD: "TMĐT tiết kiệm", VCN: "Nhanh", NCOD: "TMĐT nhanh", VBAY: "Nhanh giá hỗ trợ", VHT: "Hỏa tốc"
+};
+export const serviceName = (code) => SERVICE_NAMES[code] ?? code;
+export const serviceCodes = (env) =>
+  [...new Set(String(env.VTP_SERVICES || env.VTP_ORDER_SERVICE || "").split(",").map((c) => c.trim()).filter(Boolean))];
+// Cột orders.shipping_carrier lưu "viettelpost:<mã dịch vụ>" (không cần thêm cột mới).
+export const carrierValue = (service) => `${SHIPPING_CARRIER}:${service}`;
+export const isViettelPost = (carrier) => String(carrier ?? "").split(":")[0] === SHIPPING_CARRIER;
+export const serviceOfCarrier = (carrier) => String(carrier ?? "").split(":")[1] ?? "";
 
 // ⚠ ƯỚC LƯỢNG: khối lượng gửi đi của MỘT bình (gram) = bình rỗng + khí + bao bì.
 // Thay bằng số cân thực tế trước khi mở bán, vì Viettel Post tính cước theo khối lượng.
@@ -53,10 +66,12 @@ const TOO_LONG = "Địa chỉ nhận hàng quá dài (tối đa khoảng 100 k�
 
 /**
  * items: kết quả của resolveOrderItems (giá và khối lượng tính ở server, không tin trình duyệt).
- * Trả về { fee (VND), hours (thời gian giao cam kết), weightGrams }.
+ * service: mã dịch vụ khách chọn (bỏ trống = mã đầu tiên). Trả về { service, fee (VND), hours, weightGrams }.
  */
-export async function quoteShipping(env, { items, subtotal, address, city }) {
-  const missing = ["VTP_SENDER_ADDRESS", "VTP_ORDER_SERVICE"].filter((name) => !env[name]);
+export async function quoteShipping(env, { items, subtotal, address, city, service }) {
+  const codes = serviceCodes(env);
+  const missing = ["VTP_SENDER_ADDRESS"].filter((name) => !env[name]);
+  if (!codes.length) missing.push("VTP_SERVICES");
   if (!hasVtpCredentials(env)) missing.push("VTP_USERNAME/VTP_PASSWORD");
   if (missing.length) {
     console.error(`Viettel Post chưa cấu hình: thiếu ${missing.join(", ")}`);
@@ -66,6 +81,10 @@ export async function quoteShipping(env, { items, subtotal, address, city }) {
   const street = String(address ?? "").trim().slice(0, MAX_ADDRESS);
   const province = String(city ?? "").trim().slice(0, MAX_CITY);
   if (!street || !province) throw new PaymentError("Vui lòng nhập địa chỉ và chọn tỉnh/thành phố giao hàng.", 422);
+
+  const orderService = service || codes[0];
+  // Chỉ nhận mã nằm trong danh sách bên bán cho phép, không tin mã tuỳ ý từ trình duyệt.
+  if (!codes.includes(orderService)) throw new PaymentError("Gói vận chuyển không hợp lệ. Vui lòng chọn lại.", 422);
 
   const receiverAddress = `${street}, ${province}`;
   if (utf8Bytes(receiverAddress) > VTP_MAX_BYTES) throw new PaymentError(TOO_LONG, 422);
@@ -82,7 +101,7 @@ export async function quoteShipping(env, { items, subtotal, address, city }) {
     PRODUCT_LENGTH: 0,
     PRODUCT_WIDTH: 0,
     PRODUCT_HEIGHT: 0,
-    ORDER_SERVICE: env.VTP_ORDER_SERVICE,
+    ORDER_SERVICE: orderService,
     ORDER_SERVICE_ADD: env.VTP_ORDER_SERVICE_ADD || ""
   };
 
@@ -100,7 +119,18 @@ export async function quoteShipping(env, { items, subtotal, address, city }) {
     console.error("Viettel Post từ chối tính cước:", JSON.stringify({ status: json?.status, message: json?.message, weightGrams }));
     throw new PaymentError(friendly(json?.message), 422);
   }
-  return { fee: Math.round(fee), hours: Number(data.KPI_HT) || null, weightGrams };
+  return { service: orderService, fee: Math.round(fee), hours: Number(data.KPI_HT) || null, weightGrams };
+}
+
+/** Giá của mọi gói cho phép, rẻ nhất trước. Gói Viettel Post từ chối (không giao tới địa chỉ đó...) thì bỏ qua. */
+export async function quoteShippingOptions(env, args) {
+  const codes = serviceCodes(env);
+  const results = await Promise.allSettled((codes.length ? codes : [""]).map((service) => quoteShipping(env, { ...args, service })));
+  const options = results.filter((r) => r.status === "fulfilled")
+    .map(({ value }) => ({ code: value.service, name: serviceName(value.service), fee: value.fee, hours: value.hours }))
+    .sort((a, b) => a.fee - b.fee);
+  if (!options.length) throw results[0].reason;
+  return options;
 }
 
 // "0901 234 567" / "+84901234567" / "84901234567" -> "0901234567"
@@ -116,7 +146,9 @@ export function normalizePhone(value) {
  * Trả về { trackingCode }; ném Error (kèm lý do) nếu Viettel Post từ chối.
  */
 export async function bookShipment(env, order, items) {
-  const missing = ["VTP_SENDER_NAME", "VTP_SENDER_PHONE", "VTP_SENDER_ADDRESS", "VTP_ORDER_SERVICE"].filter((name) => !env[name]);
+  const service = serviceOfCarrier(order.shipping_carrier) || serviceCodes(env)[0];
+  const missing = ["VTP_SENDER_NAME", "VTP_SENDER_PHONE", "VTP_SENDER_ADDRESS"].filter((name) => !env[name]);
+  if (!service) missing.push("VTP_SERVICES");
   if (!hasVtpCredentials(env)) missing.push("VTP_USERNAME/VTP_PASSWORD");
   if (missing.length) throw new Error(`Thiếu cấu hình: ${missing.join(", ")}`);
 
@@ -142,7 +174,7 @@ export async function bookShipment(env, order, items) {
     PRODUCT_WIDTH: 0,
     PRODUCT_HEIGHT: 0,
     ORDER_PAYMENT: 1, // 1 = không thu hộ (đã thanh toán online)
-    ORDER_SERVICE: env.VTP_ORDER_SERVICE,
+    ORDER_SERVICE: service,
     ORDER_SERVICE_ADD: env.VTP_ORDER_SERVICE_ADD || null,
     PRODUCT_TYPE: "HH",
     ORDER_NOTE: clipBytes(`Đơn ${order.id}. Bình khí nặng, vui lòng gọi trước khi giao.`),

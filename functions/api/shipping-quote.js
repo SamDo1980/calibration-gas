@@ -1,6 +1,6 @@
 import { PaymentError } from "../../payment-kit/server/index.js";
 import { resolveOrderItems } from "../_lib/catalog.js";
-import { quoteShipping, SHIPPING_CARRIER } from "../_lib/shipping.js";
+import { quoteShippingOptions, SHIPPING_CARRIER } from "../_lib/shipping.js";
 
 // Báo phí vận chuyển Viettel Post cho giỏ hàng + địa chỉ. Giá hàng và khối lượng được tính lại ở server.
 export async function onRequestPost({ request, env }) {
@@ -9,8 +9,8 @@ export async function onRequestPost({ request, env }) {
     const { items, subtotal } = resolveOrderItems(body?.items);
     if (!items.length) throw new PaymentError("Giỏ hàng trống hoặc sản phẩm không hợp lệ", 422);
 
-    const quote = await quoteShipping(env, { items, subtotal, address: body?.shipping?.address, city: body?.shipping?.city });
-    return Response.json({ carrier: SHIPPING_CARRIER, fee: quote.fee, hours: quote.hours });
+    const options = await quoteShippingOptions(env, { items, subtotal, address: body?.shipping?.address, city: body?.shipping?.city });
+    return Response.json({ carrier: SHIPPING_CARRIER, options });
   } catch (err) {
     if (err instanceof PaymentError) return Response.json({ error: err.message }, { status: err.status });
     console.error(err);

@@ -337,3 +337,14 @@
 .shipping-quote[data-status='loading'] .shipping-quote-text { font-weight: 400; color: var(--muted); }
 .shipping-quote[data-status='error'] .shipping-quote-text { color: #b3261e; font-weight: 400; }
 .shipping-quote-retry[hidden] { display: none; }
+
+/* Viettel Post service choice: radio, name + time, fee. */
+.shipping-services { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+.shipping-services[hidden] { display: none; }
+.shipping-service-list { display: grid; gap: 8px; margin-top: 8px; }
+.shipping-service { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; cursor: pointer; }
+.shipping-service:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.shipping-service input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.shipping-service-copy { display: grid; flex: 1; min-width: 0; }
+.shipping-service-time { color: var(--muted); font-size: var(--text-sm); }
+.shipping-service-fee { font-weight: 700; white-space: nowrap; }

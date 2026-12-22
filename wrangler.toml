@@ -30,8 +30,10 @@ USD_VND_RATE = "26000"
 # PAYPAL_BRAND_NAME = "Handyman"
 
 VTP_API_BASE = "https://partner.viettelpost.vn"
-VTP_SENDER_ADDRESS = ""
-VTP_ORDER_SERVICE = ""
+VTP_SENDER_ADDRESS = "29 Nguyễn Văn Quỳ, Phường Tân Thuận, Thành phố Hồ Chí Minh"
+# Các gói khách được chọn trên web (mã lấy từ getPriceAllNlp). Bỏ mã nào Viettel Post không nhận bình khí.
+VTP_SERVICES = "VTK,VCN,VHT"
+VTP_ORDER_SERVICE = "VTK"
 VTP_SENDER_NAME = ""
 VTP_SENDER_PHONE = ""
 

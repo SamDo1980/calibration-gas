@@ -63,6 +63,7 @@ const vi = {
   'Complete the previous step': 'Hoàn thành bước trước',
   'Locked': 'Chưa mở',
   'Contact': 'Liên hệ',
+  'Choose a shipping service': 'Chọn gói vận chuyển', 'About': 'Khoảng', 'hours': 'giờ',
   'POLICIES': 'CHÍNH SÁCH', 'Policies': 'Chính sách', 'Policies and terms': 'Chính sách và điều khoản',
   'Choose a policy': 'Chọn chính sách', 'Skip to content': 'Chuyển đến nội dung',
   'Privacy Policy': 'Chính sách bảo mật', 'Shipping Policy': 'Chính sách vận chuyển',

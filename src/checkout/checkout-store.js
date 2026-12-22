@@ -18,7 +18,12 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
   let session = {}, revision = 0, busy = false, error = null;
   let attemptKey = null;
   // Viettel Post fee for the current cart + address: idle (details incomplete) → loading → ready | error.
-  const idleQuote = () => ({ status: 'idle', fee: 0, hours: null, error: null, key: null });
+  const idleQuote = () => ({ status: 'idle', fee: 0, hours: null, service: null, options: [], error: null, key: null });
+  // The service the customer picked is kept while it is still offered; otherwise the cheapest (listed first).
+  const readyQuote = (options, key) => {
+    const chosen = options.find(option => option.code === fields.shippingService) ?? options[0];
+    return { status: 'ready', fee: chosen.fee, hours: chosen.hours, service: chosen.code, options, error: null, key };
+  };
   const quoteKeyOf = order => JSON.stringify([order.items.map(item => [item.barcode, item.quantity, item.customMix ?? null]), order.shipping.address.trim(), order.shipping.cityProvince.trim()]);
   let quote = idleQuote();
   const draft = () => buildOrderDraft(cart.getItems(), fields, currency, session, quote);
@@ -27,7 +32,7 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
     const attempt = JSON.parse(storage?.getItem(ATTEMPT_KEY));
     // The stored attempt carries the fee it was made with, so a reload can match it and keep checking its payment.
     const savedQuote = quote;
-    if (Number.isSafeInteger(attempt?.shippingFee)) quote = { status: 'ready', fee: attempt.shippingFee, hours: attempt.shippingHours ?? null, error: null, key: null };
+    if (Number.isSafeInteger(attempt?.shippingFee)) quote = { status: 'ready', fee: attempt.shippingFee, hours: attempt.shippingHours ?? null, service: attempt.shippingService ?? null, options: Array.isArray(attempt.shippingOptions) ? attempt.shippingOptions : [], error: null, key: null };
     if (paymentMode === 'live' && attempt?.fingerprint === fingerprint() && typeof attempt.key === 'string') {
       quote.key = quoteKeyOf(draft());
       attemptKey = attempt.key;
@@ -46,7 +51,7 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
     const shippingUnlocked = order.items.length > 0;
     const paymentUnlocked = shippingUnlocked && Object.keys(errors).length === 0;
     return { order, errors, shippingUnlocked, paymentUnlocked, busy, error, paymentMode, simulationStatus, configured: service.configured, methodAvailability,
-      shipping: { status: quote.status, fee: quote.fee, hours: quote.hours, error: quote.error },
+      shipping: { status: quote.status, fee: quote.fee, hours: quote.hours, service: quote.service, options: quote.options, error: quote.error },
       // Paying needs a known shipping fee: the amount charged is goods + Viettel Post.
       canPay: paymentUnlocked && quote.status === 'ready' && methodAvailability[fields.method] === true,
       checkoutURL: session.checkoutURL ?? null, bank: session.bank ?? null };
@@ -55,7 +60,7 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
     try {
       storage?.setItem(DRAFT_KEY, JSON.stringify({ version: 1, ...fields }));
       if (paymentMode === 'live') {
-        if (attemptKey) storage?.setItem(ATTEMPT_KEY, JSON.stringify({ key: attemptKey, fingerprint: fingerprint(), orderId: session.orderId, transactionId: session.transactionId, shippingFee: quote.status === 'ready' ? quote.fee : null, shippingHours: quote.hours }));
+        if (attemptKey) storage?.setItem(ATTEMPT_KEY, JSON.stringify({ key: attemptKey, fingerprint: fingerprint(), orderId: session.orderId, transactionId: session.transactionId, shippingFee: quote.status === 'ready' ? quote.fee : null, shippingHours: quote.hours, shippingService: quote.service, shippingOptions: quote.options }));
         else storage?.removeItem(ATTEMPT_KEY);
       }
     } catch { /* Keep the session usable when browser storage is unavailable. */ }
@@ -69,22 +74,22 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
     const complete = order.items.length > 0 && Object.keys(validateContact(order.customer, order.shipping, order.vatInvoice)).length === 0;
     if (!complete) { clearTimeout(quoteTimer); quoteTimer = null; quoteSerial++; quote = idleQuote(); return; }
     // Simulation mode has no backend: shipping is free there.
-    if (paymentMode === 'simulation') { quote = { status: 'ready', fee: 0, hours: null, error: null, key: null }; return; }
+    if (paymentMode === 'simulation') { quote = { ...idleQuote(), status: 'ready' }; return; }
     // The fee depends only on the cart and the address: picking a payment method or editing the email keeps it.
     const key = quoteKeyOf(order);
     if (!force && quote.key === key && (quote.status === 'ready' || quote.status === 'loading')) return;
     clearTimeout(quoteTimer); quoteSerial++;
-    quote = { status: 'loading', fee: 0, hours: null, error: null, key };
+    quote = { ...idleQuote(), status: 'loading', key };
     const serial = quoteSerial;
     quoteTimer = setTimeout(async () => {
       quoteTimer = null;
       try {
         const result = await service.getShippingQuote(order);
         if (serial !== quoteSerial) return;
-        quote = { status: 'ready', fee: result.fee, hours: result.hours, error: null, key };
+        quote = readyQuote(result.options, key);
       } catch (failure) {
         if (serial !== quoteSerial) return;
-        quote = { status: 'error', fee: 0, hours: null, error: typeof failure?.detail === 'string' ? failure.detail : null, key };
+        quote = { ...idleQuote(), status: 'error', error: typeof failure?.detail === 'string' ? failure.detail : null, key };
       }
       publish();
     }, 600);
@@ -145,6 +150,13 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', language 
     getState: snapshot,
     retryShippingQuote() { if (quote.status === 'error') { scheduleQuote(true); publish(); } },
     subscribe(listener) { listeners.add(listener); listener(snapshot()); return () => listeners.delete(listener); },
+    selectShippingService(code) {
+      if (quote.status !== 'ready' || quote.service === code || !quote.options.some(option => option.code === code)) return;
+      fields.shippingService = code;
+      quote = readyQuote(quote.options, quote.key);
+      // A different service is a different amount: any payment already started no longer matches.
+      invalidate();
+    },
     selectCountry(code) {
       const country = countryByCode(code);
       const shipping = fields.shipping;
