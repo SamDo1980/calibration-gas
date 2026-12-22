@@ -18,7 +18,7 @@ SITE_URL = "https://calibrationgas.handyman.vn"
 #   ZALOPAY_APP_ID, ZALOPAY_KEY1, ZALOPAY_KEY2  (without them ZaloPay runs in sandbox)
 #   ODOO_API_KEY
 #   PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID  (PayPal; PAYPAL_ENV = "live" below once approved)
-#   VTP_TOKEN  (Viettel Post long-lived token: /v2/user/Login then /v2/user/ownerconnect, valid 1 year)
+#   VTP_USERNAME, VTP_PASSWORD  (Viettel Post Partner account; the server logs in and gets the token itself)
 ODOO_URL = "https://dlvcorpodoo.odoo.com"
 ODOO_DB = "samdo1980-dlvcorpodoo-main-36621845"
 ODOO_USERNAME = "marketing@samaser.com.vn"

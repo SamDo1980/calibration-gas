@@ -1,6 +1,7 @@
 import { runAfterPaid, odooSaleOrderStep, googleSheetStep } from "../../payment-kit/server/after-paid/index.js";
 import { setShipment } from "../../payment-kit/server/orders.js";
 import { bookShipment, SHIPPING_CARRIER } from "./shipping.js";
+import { hasVtpCredentials } from "./vtp-auth.js";
 
 // "CO 500 ppm; CH4 3 % — nền N2 — bình 8 L": the recipe the sales team needs to fill the cylinder.
 function customMixText(mix) {
@@ -77,7 +78,7 @@ const afterShipment = runAfterPaid([
 // the other steps: the order is marked FAILED (with the reason) and sales book the parcel by hand.
 export async function handlePaymentSuccess(env, order) {
   let shipment = {};
-  if (env.VTP_AUTO_BOOK === "true" && env.VTP_TOKEN && order.shipping_carrier === SHIPPING_CARRIER) {
+  if (env.VTP_AUTO_BOOK === "true" && hasVtpCredentials(env) && order.shipping_carrier === SHIPPING_CARRIER) {
     try {
       const { trackingCode } = await bookShipment(env, order, parseItems(order));
       shipment = { status: "BOOKED", tracking: trackingCode };

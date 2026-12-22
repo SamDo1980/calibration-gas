@@ -3,13 +3,15 @@
 //   POST {VTP_API_BASE}/v2/order/getPriceNlp, header `Token`, địa chỉ dạng chuỗi (không cần ID địa danh).
 //
 // Cấu hình (wrangler.toml / Cloudflare Pages):
-//   secret VTP_TOKEN        token dài hạn (Login -> ownerconnect, hiệu lực 1 năm)
+//   secret VTP_USERNAME, VTP_PASSWORD  tài khoản Partner; web tự lấy token (xem vtp-auth.js)
+//   secret VTP_TOKEN        (tuỳ chọn) token lấy sẵn, nếu đặt thì không đăng nhập
 //   VTP_SENDER_ADDRESS      địa chỉ kho gửi hàng, ví dụ "Số 1 đường A, Phường B, Thành phố Hồ Chí Minh"
 //   VTP_ORDER_SERVICE       mã dịch vụ chính của tài khoản (lấy từ API "Lấy danh sách dịch vụ")
 //   VTP_ORDER_SERVICE_ADD   (tuỳ chọn) mã dịch vụ cộng thêm
 //   VTP_SENDER_NAME, VTP_SENDER_PHONE  người gửi trên vận đơn (chỉ cần khi bật VTP_AUTO_BOOK = "true"; mặc định tắt, vận đơn tạo tay)
 //   VTP_API_BASE            mặc định https://partner.viettelpost.vn (môi trường thử: https://partnerdev.viettelpost.vn)
 import { PaymentError } from "../../payment-kit/server/index.js";
+import { hasVtpCredentials, vtpPost } from "./vtp-auth.js";
 
 export const SHIPPING_CARRIER = "viettelpost";
 
@@ -18,7 +20,6 @@ export const SHIPPING_CARRIER = "viettelpost";
 export const CYLINDER_SHIPPING_GRAMS = Object.freeze({ "8 L": 7_000, "10 L": 9_000, "40 L": 60_000 });
 const DEFAULT_ITEM_GRAMS = 9_000;
 
-const DEFAULT_BASE = "https://partner.viettelpost.vn";
 const TIMEOUT_MS = 8_000;
 const MAX_ADDRESS = 200;
 const MAX_CITY = 100;
@@ -55,7 +56,8 @@ const TOO_LONG = "Địa chỉ nhận hàng quá dài (tối đa khoảng 100 k�
  * Trả về { fee (VND), hours (thời gian giao cam kết), weightGrams }.
  */
 export async function quoteShipping(env, { items, subtotal, address, city }) {
-  const missing = ["VTP_TOKEN", "VTP_SENDER_ADDRESS", "VTP_ORDER_SERVICE"].filter((name) => !env[name]);
+  const missing = ["VTP_SENDER_ADDRESS", "VTP_ORDER_SERVICE"].filter((name) => !env[name]);
+  if (!hasVtpCredentials(env)) missing.push("VTP_USERNAME/VTP_PASSWORD");
   if (missing.length) {
     console.error(`Viettel Post chưa cấu hình: thiếu ${missing.join(", ")}`);
     throw new PaymentError("Chưa tính được phí vận chuyển lúc này. Vui lòng liên hệ sales.", 503);
@@ -86,15 +88,9 @@ export async function quoteShipping(env, { items, subtotal, address, city }) {
 
   let json;
   try {
-    const res = await fetch(`${(env.VTP_API_BASE || DEFAULT_BASE).replace(/\/$/, "")}/v2/order/getPriceNlp`, {
-      method: "POST",
-      headers: { Token: env.VTP_TOKEN, "Content-Type": "application/json;charset=UTF-8" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS)
-    });
-    json = await res.json();
+    ({ json } = await vtpPost(env, "/v2/order/getPriceNlp", body));
   } catch (err) {
-    console.error("Viettel Post không phản hồi:", err);
+    console.error("Không gọi được Viettel Post:", err?.message || err);
     throw new PaymentError("Chưa kết nối được Viettel Post để tính phí vận chuyển. Vui lòng thử lại.", 502);
   }
 
@@ -120,7 +116,8 @@ export function normalizePhone(value) {
  * Trả về { trackingCode }; ném Error (kèm lý do) nếu Viettel Post từ chối.
  */
 export async function bookShipment(env, order, items) {
-  const missing = ["VTP_TOKEN", "VTP_SENDER_NAME", "VTP_SENDER_PHONE", "VTP_SENDER_ADDRESS", "VTP_ORDER_SERVICE"].filter((name) => !env[name]);
+  const missing = ["VTP_SENDER_NAME", "VTP_SENDER_PHONE", "VTP_SENDER_ADDRESS", "VTP_ORDER_SERVICE"].filter((name) => !env[name]);
+  if (!hasVtpCredentials(env)) missing.push("VTP_USERNAME/VTP_PASSWORD");
   if (missing.length) throw new Error(`Thiếu cấu hình: ${missing.join(", ")}`);
 
   const receiverAddress = `${String(order.shipping_address ?? "").trim()}, ${String(order.shipping_city ?? "").trim()}`;
@@ -155,17 +152,11 @@ export async function bookShipment(env, order, items) {
     ENABLE_SORT_CODE: false
   };
 
-  const res = await fetch(`${(env.VTP_API_BASE || DEFAULT_BASE).replace(/\/$/, "")}/v2/order/createOrderNlp`, {
-    method: "POST",
-    headers: { Token: env.VTP_TOKEN, "Content-Type": "application/json;charset=UTF-8" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS + 4_000)
-  });
-  const json = await res.json().catch(() => null);
+  const { httpStatus, json } = await vtpPost(env, "/v2/order/createOrderNlp", body, TIMEOUT_MS + 4_000);
   const trackingCode = json?.data?.ORDER_NUMBER;
   if (json?.error || json?.status !== 200 || !trackingCode) {
     const reason = Array.isArray(json?.message) ? json.message.join("; ") : json?.message;
-    throw new Error(`Viettel Post từ chối tạo vận đơn (HTTP ${res.status}): ${reason || "không rõ lý do"}`);
+    throw new Error(`Viettel Post từ chối tạo vận đơn (HTTP ${httpStatus}): ${reason || "không rõ lý do"}`);
   }
   return { trackingCode: String(trackingCode) };
 }
