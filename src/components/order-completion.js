@@ -19,6 +19,7 @@ export function createPaymentSummary(order, compact = false, shipping = null) {
     : t('To be confirmed');
   const rows = [
     ['Merchandise subtotal', formatPrice(order.merchandiseSubtotal, order.currency)],
+    ['VAT (10%)', formatPrice(order.vatAmount, order.currency)],
     ['Shipping fee', fee],
   ];
   for (const [label, value] of rows) {

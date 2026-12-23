@@ -1,4 +1,5 @@
 import { countryByCode } from './countries.js';
+import { vatOf } from '../lib/pricing.js';
 import { hasRegionList, regionByCode } from './regions.js';
 export const DRAFT_KEY = 'calibration-gas.order-draft.v1';
 export const CUSTOMER_FIELDS = ['fullName', 'company', 'email', 'phone', 'taxCode'];
@@ -78,6 +79,7 @@ export function buildOrderDraft(items, fields, currency, session = {}, quote = {
     unitPrice: item.prices[currency], lineSubtotal: Math.round(item.prices[currency] * factor) * item.quantity / factor,
   }));
   const merchandiseSubtotal = orderItems.reduce((sum, item) => sum + Math.round(item.lineSubtotal * factor), 0) / factor;
+  const vatAmount = orderItems.reduce((sum, item) => sum + vatOf(Math.round(item.lineSubtotal * factor)), 0) / factor;
   const quoted = quote?.status === 'ready' && currency === 'VND';
   const shippingFee = quoted ? quote.fee : 0;
   return {
@@ -87,9 +89,9 @@ export function buildOrderDraft(items, fields, currency, session = {}, quote = {
     shipping: { ...cleanFields(fields.shipping, SHIPPING_FIELDS), carrier: 'viettelpost',
       feeStatus: quoted ? 'quoted' : 'to_be_confirmed', fee: quoted ? shippingFee : null, service: quoted ? quote.service ?? null : null, estimatedHours: quoted ? quote.hours ?? null : null },
     vatInvoice: fields.wantsInvoice === true,
-    merchandiseSubtotal,
+    merchandiseSubtotal, vatAmount,
     payment: {
-      amountOption: AMOUNT_OPTION, amountDueNow: merchandiseSubtotal + shippingFee,
+      amountOption: AMOUNT_OPTION, amountDueNow: merchandiseSubtotal + vatAmount + shippingFee,
       method: fields.method, status: session.status ?? 'idle',
       transactionId: session.transactionId ?? null, amountPaid: session.amountPaid ?? null,
     },

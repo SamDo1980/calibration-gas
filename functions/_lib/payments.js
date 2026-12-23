@@ -1,5 +1,6 @@
 import { createPaymentKit, PaymentError, zalopayProvider, paypalProvider } from "../../payment-kit/server/index.js";
 import { resolveOrderItems } from "./catalog.js";
+import { vatOf } from "../../src/lib/pricing.js";
 import { nextOrderId } from "./order-id.js";
 import { handlePaymentSuccess } from "./order-success.js";
 import { quoteShipping, carrierValue, serviceName } from "./shipping.js";
@@ -28,7 +29,8 @@ export const payments = createPaymentKit({
       throw new PaymentError("Phí vận chuyển đã thay đổi. Vui lòng kiểm tra lại số tiền và thanh toán lại.", 409);
     }
 
-    const totalVnd = subtotal + quote.fee;
+    const vat = items.reduce((sum, i) => sum + vatOf(i.unitPrice * i.quantity), 0);
+    const totalVnd = subtotal + vat + quote.fee;
     const rate = usdRate(env);
     const totalUsd = Math.round((totalVnd / rate) * 100) / 100;
 
@@ -38,7 +40,7 @@ export const payments = createPaymentKit({
       description: note,
       columns: {
         payment_type: "full",
-        order_total_vnd: totalVnd,
+        order_total_vnd: totalVnd, // goods + VAT 10% + shipping
         amount_usd: totalUsd,
         fx_rate: rate,
         shipping_fee_vnd: quote.fee,

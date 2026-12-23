@@ -1,5 +1,6 @@
 import { runAfterPaid, odooSaleOrderStep, googleSheetStep } from "../../payment-kit/server/after-paid/index.js";
-import { setShipment } from "../../payment-kit/server/orders.js";
+import { setShipment, setOdooResult } from "../../payment-kit/server/orders.js";
+import { VAT_PERCENT } from "../../src/lib/pricing.js";
 import { bookShipment, isViettelPost, serviceName, serviceOfCarrier } from "./shipping.js";
 import { hasVtpCredentials } from "./vtp-auth.js";
 
@@ -21,8 +22,11 @@ function parseItems(order) {
 
 const afterShipment = runAfterPaid([
   odooSaleOrderStep({
-    toSaleOrder: (order) => ({
+    record: (env, order, result) => setOdooResult(env.DB, order.id, result),
+    toSaleOrder: (order, env) => ({
       reference: order.id,
+      paidAmount: order.order_total_vnd,
+      journalId: Number(order.method === "paypal" ? env.ODOO_JOURNAL_PAYPAL : env.ODOO_JOURNAL_ZALOPAY) || null,
       origin: `Website Calibration Gas ${order.id}`,
       note: [
         order.shipping_tracking ? `Mã vận đơn Viettel Post: ${order.shipping_tracking}` : "",
@@ -46,11 +50,16 @@ const afterShipment = runAfterPaid([
         description: [item.name, item.variant, item.customMix ? `Thành phần: ${customMixText(item.customMix)}` : ""].filter(Boolean).join(" — "),
         quantity: item.quantity,
         unitPrice: item.unitPrice,
+        taxPercent: VAT_PERCENT,
+        taxId: env.ODOO_SALE_TAX_ID,
       })).concat(order.shipping_fee_vnd > 0 ? [{
         productName: "Phí vận chuyển Viettel Post",
         description: "Phí vận chuyển Viettel Post",
         quantity: 1,
         unitPrice: order.shipping_fee_vnd,
+        // Cước Viettel Post đã gồm VAT: mặc định không cộng thêm thuế.
+        taxPercent: 0,
+        taxId: env.ODOO_SHIPPING_TAX_ID,
       }] : []),
     }),
   }),

@@ -9,3 +9,8 @@ export const discounted = ({ VND, USD }) => ({
   VND: Math.round(VND * pricePercent / 100),
   USD: Math.round(Math.round(USD * 100) * pricePercent / 100) / 100,
 });
+
+// Prices exclude VAT; 10% is added at checkout (on the goods; the Viettel Post fee already includes its own VAT).
+// VAT is rounded per order line, the same way the Odoo invoice computes it.
+export const VAT_PERCENT = 10;
+export const vatOf = amount => Math.round(amount * VAT_PERCENT / 100);

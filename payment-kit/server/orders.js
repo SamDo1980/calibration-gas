@@ -46,3 +46,11 @@ export async function setShipment(db, id, { status, tracking = null, error = nul
     .bind(status, tracking, error ? String(error).slice(0, 500) : null, new Date().toISOString(), id)
     .run();
 }
+
+// What Odoo created for a paid order (table odoo_sync); `error` says which step still has to be done by hand.
+export async function setOdooResult(db, id, { saleOrderId = null, invoiceId = null, paid = false, error = null }) {
+  await db
+    .prepare(`INSERT OR REPLACE INTO odoo_sync (order_id, sale_order_id, invoice_id, paid, error, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
+    .bind(id, saleOrderId, invoiceId, paid ? 1 : 0, error ? String(error).slice(0, 500) : null, new Date().toISOString())
+    .run();
+}

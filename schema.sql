@@ -37,3 +37,13 @@ CREATE TABLE IF NOT EXISTS order_counters (
   prefix TEXT PRIMARY KEY,
   next_value INTEGER NOT NULL DEFAULT 1
 );
+
+-- Result of pushing a paid order to Odoo (sales order, invoice, payment).
+CREATE TABLE IF NOT EXISTS odoo_sync (
+  order_id TEXT PRIMARY KEY,
+  sale_order_id INTEGER,
+  invoice_id INTEGER,
+  paid INTEGER NOT NULL DEFAULT 0,
+  error TEXT,
+  updated_at TEXT NOT NULL
+);

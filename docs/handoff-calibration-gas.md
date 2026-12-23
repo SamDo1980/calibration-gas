@@ -32,6 +32,10 @@ Follows template §16. Horizontal step bar **Dung tích → Hỗn hợp → Ki�
 - **Automatic booking (when switched on): the waybill is created after payment** (`bookShipment` in `functions/_lib/shipping.js`, called from `functions/_lib/order-success.js` via `POST /v2/order/createOrderNlp`, `ORDER_PAYMENT: 1` = no COD, `CHECK_UNIQUE`). Result is saved on the order (`shipping_status` BOOKED/FAILED, `shipping_tracking`, `shipping_error`) and the tracking number goes to the Odoo note and the Sheet. If booking fails, the order is still paid: Odoo gets "CHƯA TẠO ĐƯỢC VẬN ĐƠN" and sales book the parcel by hand. Needs `VTP_SENDER_NAME` and `VTP_SENDER_PHONE` in `wrangler.toml`; run `migrations/0003-shipment-booking.sql` before deploying; add two columns (tracking, status) to the Google Sheet and redeploy the Apps Script. Addresses are capped at 150 bytes (~100 Vietnamese characters), checked on the form and on the server. The delivery-time field (`KPI_HT`) is stored but not shown, and the customer is not emailed the tracking number yet.
 - **Tested locally** with a mock API: quote → total, payment locked while loading/error, PayPal request carries `expectedShippingFee`, reload keeps a pending attempt. Not tested against the real Viettel Post, ZaloPay or PayPal.
 
+## VAT and Odoo invoicing (2026-12-23)
+- Page prices exclude VAT; checkout adds 10% on goods (src/lib/pricing.js). The shipping fee gets no extra VAT.
+- After payment: sales order (company ODOO_COMPANY_ID) -> confirm -> invoice -> post -> register payment (ODOO_JOURNAL_ZALOPAY / ODOO_JOURNAL_PAYPAL). Result or error is stored in D1 table odoo_sync. No automatic retry. Tested against a fake Odoo only.
+
 ## Customer picks the Viettel Post service (2026-12-22)
 - `VTP_SERVICES` in `wrangler.toml` lists the codes offered; the cheapest is preselected. The server re-quotes the chosen code, and the order stores `shipping_carrier = viettelpost:<code>` (also written to the Odoo note).
 
