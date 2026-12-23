@@ -73,6 +73,8 @@ async function findOrCreateProduct(env, uid, line) {
   if (companyId) domain.push(["company_id", "in", [false, companyId]]);
   const ids = await execute(env, uid, "product.product", "search", [domain], { limit: 1 });
   if (ids?.[0]) return ids[0];
+  // Dòng có mã nội bộ phải là sản phẩm đã có sẵn: không tự tạo để tránh sinh sản phẩm rác.
+  if (line.sku) throw new Error(`Odoo chưa có sản phẩm mã nội bộ ${line.sku} (hoặc sản phẩm thuộc công ty khác)`);
 
   const values = {
     name: line.productName,
@@ -80,7 +82,6 @@ async function findOrCreateProduct(env, uid, line) {
     sale_ok: true,
     type: "consu"
   };
-  if (line.sku) values.default_code = line.sku;
   return firstId(await execute(env, uid, "product.product", "create", [values]));
 }
 
@@ -89,6 +90,12 @@ async function sendSaleOrderEmail(env, uid, saleOrderId) {
   const context = action?.context || {};
   const wizardId = firstId(await execute(env, uid, "mail.compose.message", "create", [{}], { context }));
   await execute(env, uid, "mail.compose.message", "action_send_mail", [[wizardId]], { context });
+}
+
+// Ngày giao dự kiến (Delivery Date) = hôm nay + ODOO_DELIVERY_DAYS ngày, dạng giờ UTC mà Odoo nhận.
+function deliveryDate(env) {
+  const days = Number(env.ODOO_DELIVERY_DAYS) > 0 ? Number(env.ODOO_DELIVERY_DAYS) : 7;
+  return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 19).replace("T", " ");
 }
 
 // Thuế của dòng hàng: ID khai trong env, nếu không thì thuế bán ra đúng % (chưa gồm trong giá) của công ty.
@@ -134,6 +141,7 @@ export async function createOdooSaleOrder(env, sale, { sendEmail = true } = {}, 
     partner_id: partnerId,
     client_order_ref: sale.reference,
     origin: sale.origin || sale.reference,
+    commitment_date: deliveryDate(env),
     ...(companyId ? { company_id: companyId } : {}),
     order_line: prepared.map(({ quantity, ...line }) => [0, 0, { ...line, product_uom_qty: quantity }]),
     ...(sale.note ? { note: sale.note } : {})

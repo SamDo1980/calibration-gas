@@ -29,6 +29,8 @@ ODOO_JOURNAL_PAYPAL = "63"
 # Bỏ trống = tự tìm thuế bán ra 10% của công ty 13; phí ship không cộng thuế.
 # ODOO_SALE_TAX_ID = ""
 # ODOO_SHIPPING_TAX_ID = ""
+# Delivery Date trên SO = ngày thanh toán + số ngày này (kế toán/kho sửa lại được trong Odoo).
+ODOO_DELIVERY_DAYS = "7"
 # Odoo gửi email đơn hàng cho khách: đang tắt. Mở dòng dưới khi muốn gửi.
 # ODOO_SEND_EMAIL = "true"
 

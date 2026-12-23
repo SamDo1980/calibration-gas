@@ -4,6 +4,9 @@ import { VAT_PERCENT } from "../../src/lib/pricing.js";
 import { bookShipment, isViettelPost, serviceName, serviceOfCarrier } from "./shipping.js";
 import { hasVtpCredentials } from "./vtp-auth.js";
 
+// Odoo chỉ có 3 sản phẩm theo dung tích bình; thành phần và khí nền nằm trong mô tả dòng SO.
+const cylinderSku = (size) => `HANDYMAN.CALGAS-CUSTOM-${String(size).replace(/\s+/g, "")}`;
+
 // "CO 500 ppm; CH4 3 % — nền N2 — bình 8 L": the recipe the sales team needs to fill the cylinder.
 function customMixText(mix) {
   const gases = (mix.components || []).map((c) => `${c.gas} ${c.value} ${c.unit}`).join("; ");
@@ -45,7 +48,7 @@ const afterShipment = runAfterPaid([
         country: order.shipping_country,
       },
       lines: parseItems(order).map((item) => ({
-        sku: item.sku,
+        sku: item.customMix ? cylinderSku(item.customMix.size) : item.sku,
         productName: item.name,
         description: [item.name, item.variant, item.customMix ? `Thành phần: ${customMixText(item.customMix)}` : ""].filter(Boolean).join(" — "),
         quantity: item.quantity,
