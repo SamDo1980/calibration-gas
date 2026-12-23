@@ -16,7 +16,7 @@ function vietnamDatePrefix() {
   return `${yy}${mm}${dd}`;
 }
 
-export function zalopayProvider({ callbackRoute = "/api/webhook/zalopay" } = {}) {
+export function zalopayProvider({ callbackRoute = "/api/webhook/zalopay", merchantName = "Handyman" } = {}) {
   return {
     currency: () => "VND",
 
@@ -47,15 +47,16 @@ export function zalopayProvider({ callbackRoute = "/api/webhook/zalopay" } = {})
           embed_data: embedData,
           item,
           bank_code: "",
-          description: order.description || `Thanh toan don hang ${order.id}`,
+          // Nội dung Zalopay yêu cầu: chỉ tên bên bán và mã đơn, để khách tra lại lịch sử giao dịch.
+          description: `${merchantName} - Thanh toán đơn #${order.id}`,
           callback_url: `${siteUrl}${callbackRoute}`,
           mac
         })
       });
       const json = await res.json();
       if (json.return_code !== 1 || !json.order_url) {
-        console.error("ZaloPay tạo đơn lỗi:", JSON.stringify(json));
-        throw new PaymentError("ZaloPay từ chối tạo giao dịch", 502);
+        console.error("Zalopay tạo đơn lỗi:", JSON.stringify(json));
+        throw new PaymentError("Zalopay từ chối tạo giao dịch", 502);
       }
       return { providerTransId: appTransId, payUrl: json.order_url };
     },

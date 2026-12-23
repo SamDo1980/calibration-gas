@@ -23,7 +23,7 @@ export const policiesContent = {
     "heading": "Điều 2. Thông tin được thu thập",
     "body": [
      "(a) Thông tin khách cung cấp: họ tên, chức danh, tên công ty, mã số thuế, email, số điện thoại, địa chỉ giao hàng và xuất hóa đơn, nội dung yêu cầu báo giá và trao đổi với bộ phận bán hàng.",
-     "(b) Thông tin giao dịch: mã đơn hàng, mã giao dịch, số tiền, thời gian, kết quả thanh toán. Công ty không lưu số thẻ, mật khẩu hay mã OTP; thông tin thanh toán được nhập trên ứng dụng ZaloPay hoặc cổng thanh toán của đối tác.",
+     "(b) Thông tin giao dịch: mã đơn hàng, mã giao dịch, số tiền, thời gian, kết quả thanh toán. Công ty không lưu số thẻ, mật khẩu hay mã OTP; thông tin thanh toán được nhập trên ứng dụng Zalopay hoặc cổng thanh toán của đối tác.",
      "(c) Thông tin kỹ thuật tự động: cookie phiên và bảo mật, ngôn ngữ, quốc gia, trang đã xem, nguồn chiến dịch quảng cáo, dữ liệu phân tích truy cập qua Google Analytics (xem Điều 9).",
      "(d) Thông tin khách tự nguyện cung cấp khi khiếu nại, yêu cầu bảo hành hoặc đăng ký nhận tin.",
      "Công ty không chủ động thu thập dữ liệu cá nhân nhạy cảm."
@@ -50,7 +50,7 @@ export const policiesContent = {
     "heading": "Điều 5. Người được tiếp cận và chia sẻ thông tin",
     "body": [
      "(a) Nhân viên của Công ty có nhiệm vụ liên quan, theo nguyên tắc cần biết và có cam kết bảo mật.",
-     "(b) Đơn vị vận chuyển, đại lý vận tải và hải quan (họ tên, số điện thoại, địa chỉ giao hàng); nhà sản xuất và nhà cung cấp (thông tin cần thiết để báo giá, đặt hàng, bảo hành và xử lý khiếu nại); ZaloPay và ngân hàng (dữ liệu giao dịch); Google (dữ liệu cookie phân tích và quảng cáo, dịch vụ email và lưu trữ); Meta/WhatsApp và Zalo (dịch vụ nhắn tin); đơn vị cung cấp hạ tầng website, phần mềm quản lý (Odoo) và hóa đơn điện tử; đơn vị kế toán, thuế và tư vấn. Các bên này chỉ được dùng thông tin cho mục đích đã nêu và phải bảo mật.",
+     "(b) Đơn vị vận chuyển, đại lý vận tải và hải quan (họ tên, số điện thoại, địa chỉ giao hàng); nhà sản xuất và nhà cung cấp (thông tin cần thiết để báo giá, đặt hàng, bảo hành và xử lý khiếu nại); Zalopay và ngân hàng (dữ liệu giao dịch); Google (dữ liệu cookie phân tích và quảng cáo, dịch vụ email và lưu trữ); Meta/WhatsApp và Zalo (dịch vụ nhắn tin); đơn vị cung cấp hạ tầng website, phần mềm quản lý (Odoo) và hóa đơn điện tử; đơn vị kế toán, thuế và tư vấn. Các bên này chỉ được dùng thông tin cho mục đích đã nêu và phải bảo mật.",
      "(c) Cơ quan nhà nước có thẩm quyền khi có yêu cầu theo quy định pháp luật.",
      "Công ty không bán, trao đổi hay cho thuê dữ liệu cá nhân của khách cho mục đích thương mại của bên thứ ba."
     ]
@@ -105,7 +105,7 @@ export const policiesContent = {
     "heading": "Điều 12. Thay đổi chính sách và hiệu lực",
     "body": [
      "Công ty có thể cập nhật Chính sách và đăng bản mới trên website, ghi rõ ngày hiệu lực. Khi bản cập nhật làm thay đổi mục đích xử lý hoặc quyền của khách, Công ty thông báo cho khách và xin đồng ý trước khi áp dụng cho mục đích mới. Hiệu lực từ ngày 15/12/2026.",
-     "Chính sách đáp ứng yêu cầu của ZaloPay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang) về công khai chính sách bảo mật và quyền riêng tư, và nội dung bắt buộc về mục đích thu thập, phạm vi sử dụng, thời gian lưu trữ, người được tiếp cận, cách yêu cầu sửa hoặc xóa theo Nghị định 248/2026/NĐ-CP."
+     "Chính sách đáp ứng yêu cầu của Zalopay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang) về công khai chính sách bảo mật và quyền riêng tư, và nội dung bắt buộc về mục đích thu thập, phạm vi sử dụng, thời gian lưu trữ, người được tiếp cận, cách yêu cầu sửa hoặc xóa theo Nghị định 248/2026/NĐ-CP."
     ]
    }
   ]
@@ -134,7 +134,7 @@ export const policiesContent = {
     "heading": "Điều 2. Quy trình giao hàng",
     "body": [
      "(a) Khách đặt hàng qua website, báo giá, email, điện thoại hoặc Zalo OA; Công ty xác nhận đơn và thời gian giao dự kiến.",
-     "(b) Khách thanh toán theo thỏa thuận (đa dạng phương thức, như ZaloPay, chuyển khoản, cổng thanh toán của đối tác, ...).",
+     "(b) Khách thanh toán theo thỏa thuận (đa dạng phương thức, như Zalopay, chuyển khoản, cổng thanh toán của đối tác, ...).",
      "(c) Công ty soạn hàng, kiểm tra chủng loại, số lượng, tình trạng, đóng gói kèm phiếu giao hàng.",
      "(d) Công ty bàn giao cho nhân viên giao hàng hoặc đơn vị vận chuyển và thông báo mã vận đơn (nếu có).",
      "(e) Khách nhận hàng, kiểm tra và ký xác nhận trên phiếu giao hàng."
@@ -202,7 +202,7 @@ export const policiesContent = {
     "heading": "Điều 10. Liên hệ và hiệu lực",
     "body": [
      "Hotline +84 347 099 905 (thứ Hai đến thứ Sáu, 8h–17h); email info@dlvcorp.com; điện thoại văn phòng 028 5410 1051; Zalo OA https://zalo.me/2640689488672783975.",
-     "Chính sách đáp ứng yêu cầu của ZaloPay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang) về công bố chính sách giao nhận, vận chuyển, và nội dung phạm vi, thời gian, chi phí giao hàng theo Nghị định 248/2026/NĐ-CP. Hiệu lực từ ngày 15/12/2026."
+     "Chính sách đáp ứng yêu cầu của Zalopay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang) về công bố chính sách giao nhận, vận chuyển, và nội dung phạm vi, thời gian, chi phí giao hàng theo Nghị định 248/2026/NĐ-CP. Hiệu lực từ ngày 15/12/2026."
     ]
    }
   ]
@@ -231,8 +231,8 @@ export const policiesContent = {
     "body": [
      "(a) Khách hủy: sau khi Công ty xác nhận đơn, khách không được hủy đơn và không được hoàn tiền. Công ty có thể đồng ý hủy bằng văn bản; khi đó khách chịu toàn bộ chi phí thực tế đã phát sinh hoặc đã thực hiện (xử lý, đóng gói, vận chuyển, phí giao dịch, phí hủy của nhà cung cấp và các chi phí khác có chứng từ). Hàng đã bàn giao cho đơn vị vận chuyển không hủy được (xử lý theo Điều 3 nếu thuộc trường hợp hàng giao sai, thiếu hoặc lỗi).",
      "(b) Hàng đặt riêng hoặc nhập từ nước ngoài theo yêu cầu của khách: khi khách hủy đơn, khách chịu toàn bộ số tiền thực tế Công ty đã thực hiện hoặc phải chịu với nhà cung cấp (đặt cọc, thanh toán cho nhà cung cấp, vận chuyển quốc tế, thuế, hải quan, phí hủy của nhà cung cấp, chênh lệch tỷ giá, chi phí lưu kho), theo thông báo bằng văn bản kèm chứng từ của Công ty, không giới hạn theo tỷ lệ phần trăm giá trị đơn. Số tiền khách đã thanh toán được khấu trừ vào khoản này; nếu thiếu, khách thanh toán phần chênh lệch.",
-     "(c) Biến động giá, tỷ giá; nhà sản xuất không giao được hàng: giá trong báo giá và đơn hàng phụ thuộc giá của nhà sản xuất, nhà cung cấp, tỷ giá, cước vận chuyển, thuế và phí tại thời điểm Công ty đặt hàng hoặc nhận thanh toán đủ. Khi các yếu tố này, riêng lẻ hoặc cộng gộp, làm giá thay đổi từ 5% trở lên so với thời điểm báo giá, Công ty thông báo giá điều chỉnh cho khách; khách xác nhận giá mới bằng văn bản trong 03 ngày làm việc. Nếu khách không đồng ý hoặc không phản hồi trong thời hạn, đơn được hủy và Công ty chỉ hoàn lại khoản tạm ứng khách đã thanh toán, sau khi khấu trừ chi phí thực tế đã phát sinh và phí giao dịch của ZaloPay hoặc ngân hàng. Khi nhà sản xuất hoặc nhà cung cấp không thể giao hàng theo đơn, Công ty thông báo cho khách và hoàn lại khoản tạm ứng khách đã thanh toán, sau khi khấu trừ phí giao dịch của ZaloPay hoặc ngân hàng; Công ty không chịu trách nhiệm bồi thường thêm. Ngoài các trường hợp trên, khoản tạm ứng đã thanh toán không được hoàn lại.",
-     "(d) Khách vi phạm: Công ty có quyền hủy đơn khi khách không thanh toán đúng hạn đã thỏa thuận, không liên lạc được sau 03 lần trong 07 ngày làm việc, hoặc không cung cấp thông tin cần thiết để giao hàng. Khi đó Công ty được giữ lại khoản tạm ứng để bù chi phí thực tế đã phát sinh theo khoản (a) và (b); phần tạm ứng còn dư (nếu có) được hoàn lại sau khi khấu trừ phí giao dịch của ZaloPay hoặc ngân hàng.",
+     "(c) Biến động giá, tỷ giá; nhà sản xuất không giao được hàng: giá trong báo giá và đơn hàng phụ thuộc giá của nhà sản xuất, nhà cung cấp, tỷ giá, cước vận chuyển, thuế và phí tại thời điểm Công ty đặt hàng hoặc nhận thanh toán đủ. Khi các yếu tố này, riêng lẻ hoặc cộng gộp, làm giá thay đổi từ 5% trở lên so với thời điểm báo giá, Công ty thông báo giá điều chỉnh cho khách; khách xác nhận giá mới bằng văn bản trong 03 ngày làm việc. Nếu khách không đồng ý hoặc không phản hồi trong thời hạn, đơn được hủy và Công ty chỉ hoàn lại khoản tạm ứng khách đã thanh toán, sau khi khấu trừ chi phí thực tế đã phát sinh và phí giao dịch của Zalopay hoặc ngân hàng. Khi nhà sản xuất hoặc nhà cung cấp không thể giao hàng theo đơn, Công ty thông báo cho khách và hoàn lại khoản tạm ứng khách đã thanh toán, sau khi khấu trừ phí giao dịch của Zalopay hoặc ngân hàng; Công ty không chịu trách nhiệm bồi thường thêm. Ngoài các trường hợp trên, khoản tạm ứng đã thanh toán không được hoàn lại.",
+     "(d) Khách vi phạm: Công ty có quyền hủy đơn khi khách không thanh toán đúng hạn đã thỏa thuận, không liên lạc được sau 03 lần trong 07 ngày làm việc, hoặc không cung cấp thông tin cần thiết để giao hàng. Khi đó Công ty được giữ lại khoản tạm ứng để bù chi phí thực tế đã phát sinh theo khoản (a) và (b); phần tạm ứng còn dư (nếu có) được hoàn lại sau khi khấu trừ phí giao dịch của Zalopay hoặc ngân hàng.",
      "(e) Cách thức: gửi yêu cầu kèm mã đơn hàng qua info@dlvcorp.com, hotline +84 347 099 905 (thứ Hai đến thứ Sáu, 8h–17h) hoặc Zalo OA. Thời điểm tính là lúc Công ty ghi nhận yêu cầu."
     ]
    },
@@ -252,16 +252,16 @@ export const policiesContent = {
     "body": [
      "(a) Lỗi thanh toán: khách bị trừ tiền nhưng không ghi nhận đơn hàng, bị trừ nhiều lần cho cùng một đơn, hoặc thanh toán thừa (hoàn phần thừa).",
      "(b) Ngoài các trường hợp trên, Công ty không hoàn tiền cho hàng đã giao.",
-     "(c) Số tiền hoàn: đủ giá trị hàng đã thanh toán; cước nội địa chiều đi được hoàn khi lỗi thuộc Công ty hoặc nhà sản xuất; đơn đặt riêng đã hủy sau khi Công ty đặt với nhà cung cấp: trừ chi phí thực tế theo Điều 2(b). Phí giao dịch của ZaloPay hoặc ngân hàng: trừ vào số tiền hoàn.",
-     "(d) Phương thức: hoàn về đúng nguồn tiền khách đã dùng (ví ZaloPay, thẻ/tài khoản liên kết, tài khoản ngân hàng). Thanh toán tiền mặt: hoàn bằng chuyển khoản vào tài khoản khách cung cấp. Hoàn về tài khoản khác cần văn bản đề nghị có xác nhận của chủ tài khoản gốc (khách là tổ chức: có dấu và người đại diện). Đơn đã xuất hóa đơn: hai bên điều chỉnh hoặc thay thế hóa đơn theo quy định pháp luật.",
-     "(e) Thời hạn: 05–07 ngày làm việc kể từ khi đơn bị hủy hợp lệ hoặc kể từ khi Công ty thông báo không thể giao hoặc khắc phục; lỗi trừ tiền không ghi nhận đơn hoặc trừ trùng: 15 ngày làm việc kể từ khi đối soát xong với ZaloPay/ngân hàng. Thời gian tiền hiển thị trên tài khoản phụ thuộc ZaloPay hoặc ngân hàng và không tính vào thời hạn này."
+     "(c) Số tiền hoàn: đủ giá trị hàng đã thanh toán; cước nội địa chiều đi được hoàn khi lỗi thuộc Công ty hoặc nhà sản xuất; đơn đặt riêng đã hủy sau khi Công ty đặt với nhà cung cấp: trừ chi phí thực tế theo Điều 2(b). Phí giao dịch của Zalopay hoặc ngân hàng: trừ vào số tiền hoàn.",
+     "(d) Phương thức: hoàn về đúng nguồn tiền khách đã dùng (ví Zalopay, thẻ/tài khoản liên kết, tài khoản ngân hàng). Thanh toán tiền mặt: hoàn bằng chuyển khoản vào tài khoản khách cung cấp. Hoàn về tài khoản khác cần văn bản đề nghị có xác nhận của chủ tài khoản gốc (khách là tổ chức: có dấu và người đại diện). Đơn đã xuất hóa đơn: hai bên điều chỉnh hoặc thay thế hóa đơn theo quy định pháp luật.",
+     "(e) Thời hạn: 05–07 ngày làm việc kể từ khi đơn bị hủy hợp lệ hoặc kể từ khi Công ty thông báo không thể giao hoặc khắc phục; lỗi trừ tiền không ghi nhận đơn hoặc trừ trùng: 15 ngày làm việc kể từ khi đối soát xong với Zalopay/ngân hàng. Thời gian tiền hiển thị trên tài khoản phụ thuộc Zalopay hoặc ngân hàng và không tính vào thời hạn này."
     ]
    },
    {
     "heading": "Điều 5. Yêu cầu hoàn tiền, khiếu nại",
     "body": [
      "(a) Khách gửi yêu cầu kèm mã đơn hàng, số tiền và chứng từ thanh toán đến info@dlvcorp.com hoặc hotline +84 347 099 905. Công ty xác nhận đã nhận trong 05 ngày làm việc, đối soát giao dịch, thực hiện hoàn tiền và báo khách kèm mã giao dịch.",
-     "(b) Quá thời hạn mà chưa nhận được tiền, khách liên hệ để Công ty đối soát với ZaloPay và ngân hàng; Công ty phản hồi trong 15 ngày làm việc.",
+     "(b) Quá thời hạn mà chưa nhận được tiền, khách liên hệ để Công ty đối soát với Zalopay và ngân hàng; Công ty phản hồi trong 15 ngày làm việc.",
      "(c) Khiếu nại gửi đến info@dlvcorp.com hoặc hotline; Công ty phản hồi trong 15 ngày làm việc và giải quyết trong 15 ngày làm việc. Nếu không thống nhất, hai bên thương lượng; không đạt thì đưa ra cơ quan có thẩm quyền theo pháp luật Việt Nam."
     ]
    },
@@ -278,7 +278,7 @@ export const policiesContent = {
    {
     "heading": "Điều 7. Căn cứ và hiệu lực",
     "body": [
-     "Chính sách được xây dựng theo yêu cầu công bố chính sách hủy mua hàng và hoàn tiền của ZaloPay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang), Luật Thương mại điện tử số 122/2025/QH15, Nghị định 248/2026/NĐ-CP, Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15 và Bộ luật Dân sự 2015.",
+     "Chính sách được xây dựng theo yêu cầu công bố chính sách hủy mua hàng và hoàn tiền của Zalopay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang), Luật Thương mại điện tử số 122/2025/QH15, Nghị định 248/2026/NĐ-CP, Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15 và Bộ luật Dân sự 2015.",
      "Hiệu lực từ ngày 15/12/2026. Công ty có thể cập nhật và đăng bản mới trên website; đơn hàng đã xác nhận trước ngày cập nhật áp dụng bản cũ."
     ]
    }
@@ -375,7 +375,7 @@ export const policiesContent = {
     "body": [
      "(a) Với hàng do nhà sản xuất, nhà cung cấp hoặc đơn vị vận chuyển chịu trách nhiệm (bảo hành, lỗi sản xuất, mất mát, hư hỏng vận chuyển, hàng nhập khẩu), Công ty đóng vai trò tiếp nhận và chuyển tiếp, và giải quyết trong phạm vi mà bên thứ ba chấp nhận.",
      "(b) Công ty không chịu trách nhiệm về quyết định, thời hạn hoặc chính sách riêng của bên thứ ba, ngoài trách nhiệm đã nêu tại Chính sách vận chuyển và Chính sách hủy giao dịch và hoàn tiền.",
-     "(c) Khiếu nại thanh toán: Công ty đối soát với ZaloPay hoặc ngân hàng; thời gian tiền hiển thị trên tài khoản phụ thuộc đơn vị thanh toán và không tính vào thời hạn xử lý của Công ty."
+     "(c) Khiếu nại thanh toán: Công ty đối soát với Zalopay hoặc ngân hàng; thời gian tiền hiển thị trên tài khoản phụ thuộc đơn vị thanh toán và không tính vào thời hạn xử lý của Công ty."
     ]
    },
    {
@@ -426,7 +426,7 @@ export const policiesContent = {
    {
     "heading": "Điều 17. Căn cứ, thứ tự ưu tiên và hiệu lực",
     "body": [
-     "(a) Chính sách được xây dựng theo yêu cầu công bố chính sách của ZaloPay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang), Luật Thương mại điện tử số 122/2025/QH15, Nghị định 248/2026/NĐ-CP, Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Bộ luật Dân sự 2015.",
+     "(a) Chính sách được xây dựng theo yêu cầu công bố chính sách của Zalopay (https://zalopay.vn/dich-vu/chinh-sach-ban-hang), Luật Thương mại điện tử số 122/2025/QH15, Nghị định 248/2026/NĐ-CP, Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Bộ luật Dân sự 2015.",
      "(b) Thứ tự ưu tiên khi có mâu thuẫn: hợp đồng hoặc báo giá hai bên ký; Chính sách hủy giao dịch và hoàn tiền; Chính sách vận chuyển; Chính sách này; Chính sách bảo mật thông tin. Bản tiếng Việt được ưu tiên khi hai bản khác nhau, trừ khi khách là tổ chức nước ngoài và hợp đồng quy định khác.",
      "(c) Hiệu lực từ ngày 15/12/2026. Công ty có thể cập nhật và đăng bản mới trên website; đơn hàng đã xác nhận trước ngày cập nhật áp dụng bản cũ. Một điều khoản bị vô hiệu không ảnh hưởng hiệu lực các điều khoản còn lại.",
      "Liên hệ: hotline +84 347 099 905 (thứ Hai đến thứ Sáu, 8h00–17h00); email info@dlvcorp.com; điện thoại văn phòng 028 5410 1051; Zalo OA https://zalo.me/2640689488672783975."

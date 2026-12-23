@@ -100,8 +100,8 @@ export function createOrderCompletion(checkout) {
 
   // Payment rows: radio · square app-style icon (assets/pay/) · name.
   const METHODS = [
-    // ZaloPay (VND) and PayPal (charged in USD by the server) are offered; card and bank transfer stay out of the page.
-    { value: 'zalopay', label: 'ZaloPay Gateway', logo: 'zalopay.png' },
+    // Zalopay (VND) and PayPal (charged in USD by the server) are offered; card and bank transfer stay out of the page.
+    { value: 'zalopay', label: 'Zalopay Gateway', logo: 'zalopay.png' },
     { value: 'paypal', label: 'PayPal', logo: 'paypal.png' },
   ];
   function choices(title, options, onSelect) {

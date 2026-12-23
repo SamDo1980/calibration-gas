@@ -23,7 +23,7 @@ export function createPaymentModal(checkout) {
     if (dialog.open) return;
     opener = trigger; method = state.order.payment.method; dialog.dataset.paymentMethod = method;
     const simulation = state.paymentMode === 'simulation';
-    const titles = { card: 'Card payment', paypal: 'Pay with PayPal', zalopay: 'Pay with ZaloPay', bank_transfer: 'Bank transfer (VietQR)' };
+    const titles = { card: 'Card payment', paypal: 'Pay with PayPal', zalopay: 'Pay with Zalopay', bank_transfer: 'Bank transfer (VietQR)' };
     const header = element('div', 'payment-modal-header');
     const title = element('h2', '', t(titles[method])); title.id = 'payment-modal-title';
     const dismiss = element('button', 'payment-modal-close', '×'); dismiss.type = 'button'; dismiss.setAttribute('aria-label', t('Close')); dismiss.addEventListener('click', close);
@@ -151,9 +151,9 @@ export function createPaymentModal(checkout) {
         await openGateway();
       });
     } else if (method === 'zalopay') {
-      const steps = element('ol', 'zalopay-steps'); for (const text of ['Open ZaloPay','Open QR scanner','Scan and confirm']) steps.append(element('li','',t(text))); content.append(steps);
+      const steps = element('ol', 'zalopay-steps'); for (const text of ['Open Zalopay','Open QR scanner','Scan and confirm']) steps.append(element('li','',t(text))); content.append(steps);
       const gateway = element('div', 'simulation-gateway'); gateway.hidden = true;
-      const gatewayBrand = element('img', 'zalopay-gateway-logo'); gatewayBrand.src = `${'./'}assets/Zalopay-logo.png`; gatewayBrand.alt = 'ZaloPay';
+      const gatewayBrand = element('img', 'zalopay-gateway-logo'); gatewayBrand.src = `${'./'}assets/Zalopay-logo.png`; gatewayBrand.alt = 'Zalopay';
       const back = element('button','button',t('Return to checkout')); back.type = 'button'; gateway.append(gatewayBrand, back); content.append(gateway);
       back.addEventListener('click', () => { gateway.hidden = true; action.hidden = false; update(checkout.getState()); action.focus(); });
       action.addEventListener('click', async () => {

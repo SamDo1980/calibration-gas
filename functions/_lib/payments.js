@@ -10,7 +10,7 @@ const DEFAULT_USD_VND_RATE = 26000;
 const usdRate = (env) => Number(env.USD_VND_RATE) > 0 ? Number(env.USD_VND_RATE) : DEFAULT_USD_VND_RATE;
 
 export const payments = createPaymentKit({
-  // The two methods the page offers (see src/components/order-completion.js): ZaloPay (VND) and PayPal (USD).
+  // The two methods the page offers (see src/components/order-completion.js): Zalopay (VND) and PayPal (USD).
   providers: { zalopay: zalopayProvider(), paypal: paypalProvider() },
   returnPath: "/#order-payment",
   returnPagePath: "/api/payment-return",
