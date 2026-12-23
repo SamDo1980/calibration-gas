@@ -25,7 +25,7 @@ ODOO_USERNAME = "bao.la@samaser.com.vn"
 # Công ty nhận đơn (DLV) và sổ nhật ký ghi tiền của từng cổng (ID trong Odoo).
 ODOO_COMPANY_ID = "13"
 ODOO_JOURNAL_ZALOPAY = "63"
-ODOO_JOURNAL_PAYPAL = ""
+ODOO_JOURNAL_PAYPAL = "63"
 # Bỏ trống = tự tìm thuế bán ra 10% của công ty 13; phí ship không cộng thuế.
 # ODOO_SALE_TAX_ID = ""
 # ODOO_SHIPPING_TAX_ID = ""
