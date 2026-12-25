@@ -15,7 +15,7 @@ database_id = "392aedb3-eca8-486a-b8b8-a574b84d0ed9"
 SITE_URL = "https://calibrationgas.handyman.vn"
 
 # After-payment steps switch on only when their variable is set. Secrets (never put them here):
-#   ZALOPAY_APP_ID, ZALOPAY_KEY1, ZALOPAY_KEY2  (without them ZaloPay runs in sandbox)
+#   ZALOPAY_APP_ID, ZALOPAY_KEY1, ZALOPAY_KEY2  (all three are required, also on the sandbox)
 #   ODOO_API_KEY
 #   PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID  (PayPal; PAYPAL_ENV = "live" below once approved)
 #   VTP_USERNAME, VTP_PASSWORD  (Viettel Post Partner account; the server logs in and gets the token itself)
@@ -38,6 +38,11 @@ ODOO_DELIVERY_DAYS = "7"
 USD_VND_RATE = "26000"
 PAYPAL_ENV = "sandbox"   # omit to stay on the PayPal sandbox
 PAYPAL_BRAND_NAME = "Handyman"
+
+# Shown in the customer's Zalopay history as "<name> - Thanh toán đơn hàng #<order id>".
+ZALOPAY_MERCHANT_NAME = "Handyman"
+# Zalopay runs on its sandbox until this line is on.
+# ZALOPAY_ENDPOINT = "https://openapi.zalopay.vn/v2/create"
 
 VTP_API_BASE = "https://partner.viettelpost.vn"
 VTP_SENDER_ADDRESS = "29 Nguyễn Văn Quỳ, Phường Tân Thuận, Thành phố Hồ Chí Minh"

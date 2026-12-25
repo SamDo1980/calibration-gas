@@ -30,6 +30,7 @@ export function createPaymentModal(checkout) {
     const heading = element('div', 'payment-modal-heading'); heading.append(title);
     header.append(heading, dismiss); dialog.append(header);
     const due = element('div', 'payment-modal-due'), dueLabel = element('span'), dueValue = element('strong'); due.append(dueLabel, dueValue); dialog.append(due);
+    const dueVat = element('p', 'payment-modal-vat'); dialog.append(dueVat);
     const formError = element('p', 'payment-form-error'); formError.setAttribute('role', 'alert'); formError.hidden = true;
     const status = element('p', 'payment-modal-status'); status.setAttribute('role', 'status');
     const action = element('button', 'button button-primary modal-pay'); action.type = 'button';
@@ -153,7 +154,7 @@ export function createPaymentModal(checkout) {
     } else if (method === 'zalopay') {
       const steps = element('ol', 'zalopay-steps'); for (const text of ['Open Zalopay','Open QR scanner','Scan and confirm']) steps.append(element('li','',t(text))); content.append(steps);
       const gateway = element('div', 'simulation-gateway'); gateway.hidden = true;
-      const gatewayBrand = element('img', 'zalopay-gateway-logo'); gatewayBrand.src = `${'./'}assets/Zalopay-logo.png`; gatewayBrand.alt = 'Zalopay';
+      const gatewayBrand = element('img', 'zalopay-gateway-logo'); gatewayBrand.src = './assets/zalopay-wordmark-v2.png'; gatewayBrand.alt = 'Zalopay';
       const back = element('button','button',t('Return to checkout')); back.type = 'button'; gateway.append(gatewayBrand, back); content.append(gateway);
       back.addEventListener('click', () => { gateway.hidden = true; action.hidden = false; update(checkout.getState()); action.focus(); });
       action.addEventListener('click', async () => {
@@ -167,6 +168,7 @@ export function createPaymentModal(checkout) {
     }
     update = current => {
       const p = current.order.payment, pending = simulation ? ['pending','awaiting_confirmation'].includes(current.simulationStatus) : ['pending','awaiting_confirmation'].includes(p.status);
+      dueVat.textContent = `${t('Includes VAT (10%)')}: ${formatPrice(current.order.vatAmount, current.order.currency)}`;
       dueLabel.textContent = t('Amount due now'); dueValue.textContent = formatPrice(p.amountDueNow,current.order.currency);
       formError.textContent = current.error ? t(paymentErrorMessage(current.error)) : ''; formError.hidden = !current.error;
       status.textContent = current.busy ? t('Processing…') : p.status === 'confirmed' ? t('Payment confirmed') : method === 'bank_transfer' && pending ? t('Waiting for transfer confirmation') : pending && returnFailed ? t('Payment was not completed. You can try again.') : pending ? t('Waiting for payment confirmation') : '';

@@ -3,6 +3,7 @@
 export const language = 'vi';
 document.documentElement.lang = language;
 const vi = {
+  'Includes VAT (10%)': 'Đã gồm VAT (10%)',
   'Waiting for payment confirmation': 'Đang chờ xác nhận thanh toán',
   'Waiting for transfer confirmation': 'Đang chờ xác nhận chuyển khoản',
   'Select a country from the list': 'Vui lòng chọn quốc gia trong danh sách',

@@ -101,7 +101,7 @@ export function createOrderCompletion(checkout) {
   // Payment rows: radio · square app-style icon (assets/pay/) · name.
   const METHODS = [
     // Zalopay (VND) and PayPal (charged in USD by the server) are offered; card and bank transfer stay out of the page.
-    { value: 'zalopay', label: 'Zalopay Gateway', logo: 'zalopay.png' },
+    { value: 'zalopay', label: 'Zalopay', logo: 'zalopay-v2.png' },
     { value: 'paypal', label: 'PayPal', logo: 'paypal.png' },
   ];
   function choices(title, options, onSelect) {
@@ -252,7 +252,7 @@ export function createOrderCompletion(checkout) {
       confirmation.append(element('h3', '', t('Payment received')));
       const details = element('dl', 'payment-summary');
       const methodLabel = methods.get(p.method).querySelector('.payment-choice-title').textContent;
-      for (const [label, value] of [['Order reference', order.orderId], ['Amount paid', formatPrice(p.amountPaid, order.currency)], ['Payment method', methodLabel], ['Shipping fee', order.shipping.fee != null ? formatPrice(order.shipping.fee, order.currency) : t('To be confirmed')]]) {
+      for (const [label, value] of [['Order reference', order.orderId], ['Amount paid', formatPrice(p.amountPaid, order.currency)], ['VAT (10%)', formatPrice(order.vatAmount, order.currency)], ['Payment method', methodLabel], ['Shipping fee', order.shipping.fee != null ? formatPrice(order.shipping.fee, order.currency) : t('To be confirmed')]]) {
         const row = element('div'); row.append(element('dt', '', t(label)), element('dd', '', value)); details.append(row);
       }
       const newOrder = element('button', 'button button-primary payment-new-order', t('Start a new order')); newOrder.type = 'button';
