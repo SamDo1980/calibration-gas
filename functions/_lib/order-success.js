@@ -89,6 +89,8 @@ const afterShipment = runAfterPaid([
 // When it is on, book the Viettel Post waybill first so Odoo and the Sheet can carry its number. A failure never blocks
 // the other steps: the order is marked FAILED (with the reason) and sales book the parcel by hand.
 export async function handlePaymentSuccess(env, order) {
+  // Payments made with ZALOPAY_TEST_AMOUNT are not sales: no waybill, nothing to Odoo or the Google Sheet.
+  if (order.payment_type === "test") return;
   let shipment = {};
   if (env.VTP_AUTO_BOOK === "true" && hasVtpCredentials(env) && isViettelPost(order.shipping_carrier)) {
     try {

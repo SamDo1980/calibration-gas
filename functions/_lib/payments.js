@@ -9,6 +9,10 @@ import { quoteShipping, carrierValue, serviceName } from "./shipping.js";
 const DEFAULT_USD_VND_RATE = 26000;
 const usdRate = (env) => Number(env.USD_VND_RATE) > 0 ? Number(env.USD_VND_RATE) : DEFAULT_USD_VND_RATE;
 
+// ZALOPAY_TEST_AMOUNT (wrangler.toml): while it is set, every Zalopay payment takes only this many đồng, to
+// record or try a real payment. The page keeps showing the full price. Remove it before selling.
+const zalopayTestAmount = (env) => Math.max(0, Math.round(Number(env.ZALOPAY_TEST_AMOUNT) || 0));
+
 export const payments = createPaymentKit({
   // The two methods the page offers (see src/components/order-completion.js): Zalopay (VND) and PayPal (USD).
   providers: { zalopay: zalopayProvider(), paypal: paypalProvider() },
@@ -35,11 +39,12 @@ export const payments = createPaymentKit({
     const totalUsd = Math.round((totalVnd / rate) * 100) / 100;
 
     const note = `${items.map((i) => `${i.quantity}x ${i.name} (${i.variant})`).join("; ")} — Viettel Post ${serviceName(quote.service)} (${quote.service})`;
+    const testAmount = body.method === "zalopay" ? zalopayTestAmount(env) : 0;
     return {
-      amounts: { VND: totalVnd, USD: totalUsd },
+      amounts: { VND: testAmount || totalVnd, USD: totalUsd },
       description: note,
       columns: {
-        payment_type: "full",
+        payment_type: testAmount ? "test" : "full",
         order_total_vnd: totalVnd, // goods + VAT 10% + shipping
         amount_usd: totalUsd,
         fx_rate: rate,

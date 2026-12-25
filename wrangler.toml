@@ -41,8 +41,12 @@ PAYPAL_BRAND_NAME = "Handyman"
 
 # Shown in the customer's Zalopay history as "<name> - Thanh toán đơn hàng #<order id>".
 ZALOPAY_MERCHANT_NAME = "Handyman"
-# Zalopay runs on its sandbox until this line is on.
-# ZALOPAY_ENDPOINT = "https://openapi.zalopay.vn/v2/create"
+# Zalopay PRODUCTION: real money. Needs the production ZALOPAY_APP_ID, ZALOPAY_KEY1, ZALOPAY_KEY2 (secrets);
+# sandbox keys are refused here with code -402. Without this line the sandbox is used.
+ZALOPAY_ENDPOINT = "https://openapi.zalopay.vn/v2/create"
+# TEMPORARY, for the Zalopay review video: every Zalopay payment takes only this many VND, whatever the order.
+# DELETE this line before selling.
+ZALOPAY_TEST_AMOUNT = "500"
 
 VTP_API_BASE = "https://partner.viettelpost.vn"
 VTP_SENDER_ADDRESS = "29 Nguyễn Văn Quỳ, Phường Tân Thuận, Thành phố Hồ Chí Minh"
